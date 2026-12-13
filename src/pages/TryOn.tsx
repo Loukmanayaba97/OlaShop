@@ -567,7 +567,8 @@ export default function TryOn() {
                 <span className="tiny muted">Mode de fusion</span>
                 <div className="row gap-6">
                   {[
-                    { v: 'multiply', l: 'Naturel' },
+                    { v: 'source-over', l: 'Naturel' },
+                    { v: 'multiply', l: 'Fondu' },
                     { v: 'overlay', l: 'Contraste' },
                     { v: 'screen', l: 'Lumineux' },
                   ].map((m) => (

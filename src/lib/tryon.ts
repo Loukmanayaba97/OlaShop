@@ -1,5 +1,6 @@
 import type { Product } from '../data/products';
 import { anchorToZone, detectBody, type BodyAnchors } from './vision';
+import { cutOutGarment, drawShaped, subjectTint, type ShapeKind } from './garment';
 
 export type TryOnSettings = {
   scale: number; // 0.5 → 1.8
@@ -15,16 +16,25 @@ export const DEFAULT_SETTINGS: TryOnSettings = {
   scale: 1,
   x: 0,
   y: 0,
-  opacity: 0.92,
+  opacity: 0.96,
   rotate: 0,
-  blend: 'multiply',
-  light: 0.35,
+  blend: 'source-over',
+  light: 0.28,
 };
 
 /**
  * Le placement n'est plus figé : il vient de la détection de silhouette
  * (voir lib/vision.ts — MediaPipe Pose, gratuit et exécuté sur l'appareil).
  */
+
+/** Copie une image dans un canvas (pour l'incrustation). */
+export function imageToCanvas(img: HTMLImageElement): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  c.getContext('2d')!.drawImage(img, 0, 0);
+  return c;
+}
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -80,22 +90,38 @@ export async function renderTryOn(
   canvas.width = OUT;
   canvas.height = OUT;
 
-  // --- Cadre : recadrage centré façon éditorial ---
-  const srcRatio = photo.width / photo.height;
-  let sw = photo.width;
-  let sh = photo.height;
-  if (srcRatio > 1) {
-    sw = photo.height;
-    sh = photo.height;
-  }
-  const sx = (photo.width - sw) / 2;
-  const sy = (photo.height - sh) * 0.12;
+  // --- Cadre : carré centré, jamais déformé ---
+  // BUG corrigé : pour une photo verticale on gardait la hauteur entière avec la
+  // largeur → l'image était écrasée. On prend désormais un carré de côté
+  // min(largeur, hauteur), cadré légèrement vers le haut (visage + buste).
+  const side = Math.min(photo.width, photo.height);
+  const sx = (photo.width - side) / 2;
+  const sy = (photo.height - side) * 0.15;
 
   ctx.clearRect(0, 0, OUT, OUT);
   ctx.fillStyle = '#0a0708';
   ctx.fillRect(0, 0, OUT, OUT);
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(photo, sx, sy, sw, sh, 0, 0, OUT, OUT);
+  ctx.drawImage(photo, sx, sy, side, side, 0, 0, OUT, OUT);
+
+  /**
+   * Les points de silhouette sont exprimés dans le repère de la PHOTO.
+   * Il faut les convertir dans le repère du carré recadré, sinon le vêtement
+   * se retrouve décalé (typiquement sur le visage).
+   */
+  const toCanvas = (a: BodyAnchors): BodyAnchors => {
+    const mx = (x: number) => (x * photo.width - sx) / side;
+    const my = (y: number) => (y * photo.height - sy) / side;
+    const mw = (w: number) => (w * photo.width) / side;
+    return {
+      head: { x: mx(a.head.x), y: my(a.head.y) },
+      shoulders: { x: mx(a.shoulders.x), y: my(a.shoulders.y), width: mw(a.shoulders.width) },
+      hips: { x: mx(a.hips.x), y: my(a.hips.y), width: mw(a.hips.width) },
+      ankles: { x: mx(a.ankles.x), y: my(a.ankles.y) },
+      source: a.source,
+      confidence: a.confidence,
+    };
+  };
 
   // --- Vignettage studio ---
   const vig = ctx.createRadialGradient(OUT / 2, OUT * 0.45, OUT * 0.2, OUT / 2, OUT * 0.5, OUT * 0.78);
@@ -104,64 +130,60 @@ export async function renderTryOn(
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, OUT, OUT);
 
-  // --- Incrustation de la pièce ---
+  // --- Incrustation de la pièce (détourée + mise en forme) ---
   if (product) {
-    const garment = await loadImage(product.image);
+    // PNG déjà détouré si disponible (production) ; sinon détourage à la volée
+    const src = product.tryOn?.cutout || product.image;
+    const garmentImg = await loadImage(src);
+    const sprite = product.tryOn?.cutout
+      ? { canvas: imageToCanvas(garmentImg), ratio: garmentImg.width / garmentImg.height }
+      : cutOutGarment(garmentImg);
     const zoneName = product.tryOn?.zone ?? 'haut';
-    // ancrage réel (MediaPipe / heuristique) si disponible, sinon gabarit
-    const anchors = opts.anchors ?? (await detectBody(photo));
+    const shape = (product.tryOn?.shape ?? 'robe') as ShapeKind;
+
+    // ancrage anatomique (MediaPipe / heuristique)
+    const rawAnchors = opts.anchors ?? (await detectBody(photo));
+    const anchors = toCanvas(rawAnchors);
     const zone = anchorToZone(anchors, zoneName);
-    const w = OUT * zone.w * s.scale;
-    const h = w; // les visuels produits sont carrés
 
+    // Largeur : on se base sur la largeur réelle épaules/hanches du client
+    const bodyHeight = Math.max(0.2, Math.min(1.4, anchors.ankles.y - anchors.shoulders.y));
+    let widthPx = OUT * zone.w * s.scale;
+    let topY: number;
+
+    if (shape === 'robe' || shape === 'ensemble') {
+      // la pièce part du haut des épaules et descend sur les jambes
+      const targetH = OUT * bodyHeight * (shape === 'robe' ? 0.92 : 0.76);
+      widthPx = Math.min(targetH * sprite.ratio, OUT * 0.66);
+      // la pièce démarre un peu au-dessus de la ligne d'épaules (les bretelles/col montent)
+      topY = OUT * anchors.shoulders.y - widthPx * 0.07;
+    } else if (shape === 'chaussure') {
+      widthPx = Math.min(widthPx, OUT * 0.34);
+      topY = OUT * anchors.ankles.y - widthPx / sprite.ratio;
+    } else if (shape === 'tete' || shape === 'lunettes' || shape === 'turban' || shape === 'boucles') {
+      widthPx = Math.min(widthPx, OUT * 0.28);
+      topY = OUT * anchors.head.y - widthPx / sprite.ratio / 2;
+    } else {
+      topY = OUT * zone.cy - widthPx / sprite.ratio / 2;
+    }
+
+    const hPx = widthPx / sprite.ratio;
     const cx = OUT * (zone.cx + s.x);
-    const cy = OUT * (zone.cy + s.y);
+    const cy = topY + hPx / 2 + OUT * s.y;
 
-    // Masque progressif pour fondre les bords du produit dans la photo
-    const layer = document.createElement('canvas');
-    layer.width = Math.round(w);
-    layer.height = Math.round(h);
-    const lctx = layer.getContext('2d')!;
-    lctx.imageSmoothingQuality = 'high';
-    lctx.drawImage(garment, 0, 0, layer.width, layer.height);
-
-    // fondu radial (feather) sur les bords
-    lctx.globalCompositeOperation = 'destination-in';
-    const mask = lctx.createRadialGradient(
-      layer.width / 2,
-      layer.height / 2,
-      layer.width * 0.22,
-      layer.width / 2,
-      layer.height / 2,
-      layer.width * 0.52,
-    );
-    mask.addColorStop(0, 'rgba(0,0,0,1)');
-    mask.addColorStop(0.72, 'rgba(0,0,0,0.95)');
-    mask.addColorStop(1, 'rgba(0,0,0,0)');
-    lctx.fillStyle = mask;
-    lctx.fillRect(0, 0, layer.width, layer.height);
-
+    const tint = subjectTint(photo);
     ctx.save();
-    ctx.globalAlpha = s.opacity;
-    ctx.globalCompositeOperation = s.blend;
-    ctx.translate(cx, cy);
-    ctx.rotate((s.rotate * Math.PI) / 180);
-    ctx.drawImage(layer, -layer.width / 2, -layer.height / 2);
-    ctx.restore();
-
-    // liseré doré subtil autour de la pièce pour l'effet "couture"
-    ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.globalCompositeOperation = 'screen';
-    ctx.translate(cx, cy);
-    ctx.rotate((s.rotate * Math.PI) / 180);
-    // dégradé directionnel simulé par deux bandes
-    const glow = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-    glow.addColorStop(0, 'rgba(248,231,176,0)');
-    glow.addColorStop(0.5, 'rgba(248,231,176,0.9)');
-    glow.addColorStop(1, 'rgba(248,231,176,0)');
-    ctx.fillStyle = glow;
-    ctx.drawImage(layer, -w / 2, -h / 2);
+    if (s.blend !== 'source-over') ctx.globalCompositeOperation = s.blend;
+    drawShaped(ctx, sprite.canvas, {
+      shape,
+      cx,
+      cy,
+      width: widthPx,
+      rotate: s.rotate,
+      alpha: s.opacity,
+      tint,
+      tintStrength: 0.5,
+    });
     ctx.restore();
   }
 

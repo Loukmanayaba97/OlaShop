@@ -14,7 +14,14 @@ export type Product = {
   rating: number;
   reviews: number;
   badge?: string;
-  tryOn?: { zone: 'haut' | 'bas' | 'pieds' | 'tete' | 'main'; tint: string };
+  tryOn?: {
+    zone: 'haut' | 'bas' | 'pieds' | 'tete' | 'main';
+    tint: string;
+    /** silhouette d'incrustation */
+    shape?: 'robe' | 'ensemble' | 'sac' | 'chaussure' | 'lunettes' | 'turban' | 'boucles';
+    /** PNG détouré (fond transparent) utilisé pour l'incrustation */
+    cutout?: string;
+  };
   stock: number;
 };
 
@@ -47,7 +54,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviews: 128,
     badge: 'Best-seller',
-    tryOn: { zone: 'haut', tint: '#D8B05C' },
+    tryOn: { zone: 'haut', tint: '#D8B05C' , shape: 'robe', cutout: '/img/cut/p-robe-doree.png' },
     stock: 7,
   },
   {
@@ -68,7 +75,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviews: 96,
     badge: 'Nouveau',
-    tryOn: { zone: 'haut', tint: '#E3A0B2' },
+    tryOn: { zone: 'haut', tint: '#E3A0B2' , shape: 'ensemble', cutout: '/img/cut/p-ensemble-rose.png' },
     stock: 12,
   },
   {
@@ -88,7 +95,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['S', 'M', 'L'],
     rating: 4.7,
     reviews: 61,
-    tryOn: { zone: 'haut', tint: '#F1E6D8' },
+    tryOn: { zone: 'haut', tint: '#F1E6D8' , shape: 'ensemble', cutout: '/img/cut/p-ensemble-blanc.png' },
     stock: 9,
   },
   {
@@ -109,7 +116,7 @@ export const PRODUCTS: Product[] = [
     rating: 5,
     reviews: 47,
     badge: 'Pièce signature',
-    tryOn: { zone: 'main', tint: '#D8B05C' },
+    tryOn: { zone: 'main', tint: '#D8B05C' , shape: 'sac', cutout: '/img/cut/p-sac-majeste.png' },
     stock: 4,
   },
   {
@@ -128,7 +135,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['Unique'],
     rating: 4.8,
     reviews: 33,
-    tryOn: { zone: 'main', tint: '#E3A0B2' },
+    tryOn: { zone: 'main', tint: '#E3A0B2' , shape: 'sac', cutout: '/img/cut/p-pochette-rose.png' },
     stock: 8,
   },
   {
@@ -148,7 +155,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.6,
     reviews: 74,
     badge: 'Coup de cœur',
-    tryOn: { zone: 'pieds', tint: '#D8B05C' },
+    tryOn: { zone: 'pieds', tint: '#D8B05C' , shape: 'chaussure', cutout: '/img/cut/p-escarpins-or.png' },
     stock: 11,
   },
   {
@@ -168,7 +175,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['36', '37', '38', '39', '40', '41'],
     rating: 4.7,
     reviews: 88,
-    tryOn: { zone: 'pieds', tint: '#F7F4EF' },
+    tryOn: { zone: 'pieds', tint: '#F7F4EF' , shape: 'chaussure', cutout: '/img/cut/p-sneakers-blanc.png' },
     stock: 15,
   },
   {
@@ -187,7 +194,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['Unique'],
     rating: 4.9,
     reviews: 152,
-    tryOn: { zone: 'tete', tint: '#D8B05C' },
+    tryOn: { zone: 'tete', tint: '#D8B05C' , shape: 'lunettes', cutout: '/img/cut/p-lunettes-cat.png' },
     stock: 20,
   },
   {
@@ -207,7 +214,7 @@ export const PRODUCTS: Product[] = [
     sizes: ['Unique'],
     rating: 4.8,
     reviews: 41,
-    tryOn: { zone: 'tete', tint: '#E3A0B2' },
+    tryOn: { zone: 'tete', tint: '#E3A0B2' , shape: 'turban', cutout: '/img/cut/p-turban-rose.png' },
     stock: 18,
   },
   {
@@ -227,7 +234,7 @@ export const PRODUCTS: Product[] = [
     rating: 5,
     reviews: 96,
     badge: 'Best-seller',
-    tryOn: { zone: 'tete', tint: '#D8B05C' },
+    tryOn: { zone: 'tete', tint: '#D8B05C' , shape: 'boucles', cutout: '/img/cut/p-hoops-or.png' },
     stock: 24,
   },
 ];

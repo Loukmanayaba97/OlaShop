@@ -11,3 +11,5 @@ dist-ssr
 dev-dist
 tsconfig.tsbuildinfo
 dist-smoke
+raw/
+.rt/
