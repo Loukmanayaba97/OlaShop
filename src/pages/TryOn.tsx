@@ -47,6 +47,7 @@ export default function TryOn() {
   const [aiState, setAiState] = useState<'idle' | 'running' | 'done' | 'fallback'>('idle');
   const [aiLabel, setAiLabel] = useState('');
   const [aiEngine, setAiEngine] = useState<string | null>(null);
+  const [aiPct, setAiPct] = useState(0);
 
   useEffect(() => {
     if (tryOnProduct) setProduct(tryOnProduct);
@@ -116,11 +117,13 @@ export default function TryOn() {
       setAiState('running');
       const res = await aiTryOn(
         photo,
-        product.tryOn?.cutout ?? product.image,
+        // IDM-VTON travaille sur des images de vêtement sur fond neutre
+        product.image,
         `${product.name}, ${product.tagline}`,
-        (label) => {
+        (label, pct) => {
           setAiLabel(label);
-          setStep(Math.min(TRYON_STEPS.length - 1, Math.round((label.length % 4) + 1)));
+          setAiPct(pct);
+          setStep(Math.min(TRYON_STEPS.length - 1, Math.round(pct / 22)));
         },
       );
       if (res.ok) {
@@ -492,7 +495,12 @@ export default function TryOn() {
                       }}
                     >
                       <motion.div
-                        animate={{ width: `${((step + 1) / TRYON_STEPS.length) * 100}%` }}
+                        animate={{
+                          width:
+                            aiState === 'running'
+                              ? `${Math.max(6, aiPct)}%`
+                              : `${((step + 1) / TRYON_STEPS.length) * 100}%`,
+                        }}
                         transition={{ duration: 0.45 }}
                         style={{ height: '100%', background: 'var(--grad-or)' }}
                       />
