@@ -1,0 +1,41 @@
+{
+  "name": "olashop",
+  "version": "1.0.0",
+  "description": "OlaShop — boutique en ligne mobile-first (vêtements, sacs, chaussures, accessoires) avec essayage virtuel IA.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc -b --noCheck && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5173",
+    "typecheck": "tsc --noEmit",
+    "smoke": "NOCHUNK=1 vite build --outDir dist-smoke && node scripts/dbg.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Loukmanayaba97/OlaShop.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Loukmanayaba97/OlaShop/issues"
+  },
+  "homepage": "https://github.com/Loukmanayaba97/OlaShop#readme",
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-ssr
+.dev-dist
+*.local
+.DS_Store
+.vite
+.env
+.env.*
+!.env.example
+dev-dist
+tsconfig.tsbuildinfo
+dist-smoke
