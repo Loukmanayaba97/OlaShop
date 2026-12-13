@@ -10,7 +10,7 @@ export default function Wishlist() {
   const items = PRODUCTS.filter((p) => wishlist.includes(p.id));
 
   return (
-    <>
+    <div className="page page-tabbar">
       <TopBar title="Favoris" />
       <div className="px">
         <div className="eyebrow">Votre sélection secrète</div>
@@ -55,6 +55,6 @@ export default function Wishlist() {
         </div>
       )}
       <div style={{ height: 20 }} />
-    </>
+    </div>
   );
 }

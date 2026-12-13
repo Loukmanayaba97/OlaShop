@@ -55,7 +55,7 @@ export default function Shop() {
     setParams(c ? { c } : {}, { replace: true });
 
   return (
-    <>
+    <div className="page page-tabbar">
       <TopBar title="Boutique" />
 
       <div className="px">
@@ -202,6 +202,6 @@ export default function Shop() {
         )}
       </div>
       <div style={{ height: 12 }} />
-    </>
+    </div>
   );
 }

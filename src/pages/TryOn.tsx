@@ -151,7 +151,7 @@ export default function TryOn() {
   };
 
   return (
-    <>
+    <div className="page page-tabbar">
       <TopBar title="Miroir Magique" right={<span className="chip chip-rose" style={{ fontSize: 9 }}>IA</span>} />
 
       <div className="px">
@@ -620,7 +620,7 @@ export default function TryOn() {
         </div>
       </section>
       <div style={{ height: 20 }} />
-    </>
+    </div>
   );
 }
 

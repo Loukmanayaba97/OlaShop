@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Home from './pages/Home';
@@ -24,18 +24,32 @@ function ScrollTop() {
 
 export default function App() {
   const location = useLocation();
+  const prevPath = useRef(location.pathname);
   const hideTab = location.pathname.startsWith('/commande') || location.pathname.startsWith('/confirmation');
+
+  /**
+   * Le mouvement de sortie de page ne doit PAS se jouer quand la barre
+   * d'onglets apparaît/disparaît (commande ↔ confirmation), sinon la barre
+   * semble décoller / se figer à mi-hauteur.
+   */
+  const tabVisibilityChanged =
+    prevPath.current.startsWith('/commande') !== location.pathname.startsWith('/commande') ||
+    prevPath.current.startsWith('/confirmation') !== location.pathname.startsWith('/confirmation');
+
+  useEffect(() => {
+    prevPath.current = location.pathname;
+  }, [location.pathname]);
 
   return (
     <div className="app-shell">
       <ScrollTop />
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={location.pathname}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: hideTab ? 6 : 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+          exit={tabVisibilityChanged ? { opacity: 0 } : { opacity: 0, y: -6 }}
+          transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <Routes location={location}>
             <Route path="/" element={<Home />} />

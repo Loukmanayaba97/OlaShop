@@ -19,7 +19,7 @@ export default function Home() {
   const populaires = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 4);
 
   return (
-    <>
+    <div className="page page-tabbar">
       <TopBar />
 
       {/* ---------- HERO ---------- */}
@@ -314,6 +314,6 @@ export default function Home() {
           </p>
         </div>
       </section>
-    </>
+    </div>
   );
 }

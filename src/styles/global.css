@@ -36,6 +36,7 @@
   --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --tabbar: 74px;
+  --tab-h: calc(var(--tabbar) + var(--safe-b));
 }
 
 * {
@@ -51,7 +52,9 @@ body {
   color: var(--ivoire);
   font-family: var(--font-body);
   overscroll-behavior-y: none;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -111,8 +114,17 @@ input::placeholder {
   margin: 0 auto;
   min-height: 100dvh;
   position: relative;
-  padding-bottom: calc(var(--tabbar) + var(--safe-b) + 12px);
+  /* la place de la barre d'onglets n'est plus réservée ici : chaque page
+     gère son propre bas de contenu (voir .page / .page-tabbar) */
   overflow-x: hidden;
+}
+
+/* Page avec barre d'onglets : on réserve la hauteur exacte de la barre */
+.page {
+  padding-bottom: calc(24px + var(--safe-b));
+}
+.page-tabbar {
+  padding-bottom: calc(var(--tab-h) + 26px) !important;
 }
 
 @media (min-width: 900px) {
@@ -300,9 +312,11 @@ input::placeholder {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: end;
-  background: linear-gradient(0deg, rgba(7, 5, 6, 0.98) 55%, rgba(7, 5, 6, 0.72));
-  border-top: 1px solid rgba(216, 176, 92, 0.16);
-  backdrop-filter: blur(24px);
+  background: linear-gradient(0deg, #070506 62%, rgba(7, 5, 6, 0.94) 100%);
+  border-top: 1px solid rgba(216, 176, 92, 0.22);
+  /* sous la barre système, pas de transparence douteuse */
+  box-shadow: 0 -14px 30px -18px rgba(0, 0, 0, 0.95);
+  will-change: transform;
 }
 .tab {
   display: flex;

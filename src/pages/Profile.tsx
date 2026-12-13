@@ -27,7 +27,7 @@ export default function Profile() {
   const totalSpent = orders.reduce((n, o) => n + o.total, 0);
 
   return (
-    <>
+    <div className="page page-tabbar">
       <TopBar title="Profil" />
 
       <div className="px">
@@ -320,7 +320,7 @@ export default function Profile() {
         </div>
       </div>
       <div style={{ height: 24 }} />
-    </>
+    </div>
   );
 }
 

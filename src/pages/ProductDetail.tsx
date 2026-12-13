@@ -66,7 +66,7 @@ export default function ProductDetail() {
   };
 
   return (
-    <>
+    <div className="page page-tabbar">
       <TopBar back right={
         <button className="icon-btn" onClick={() => toggleWish(product.id)} aria-label="Favori">
           <Heart size={18} fill={wished ? 'var(--rose)' : 'none'} color={wished ? 'var(--rose)' : '#fff'} />
@@ -339,6 +339,6 @@ export default function ProductDetail() {
         </section>
       )}
       <div style={{ height: 20 }} />
-    </>
+    </div>
   );
 }

@@ -43,7 +43,7 @@ export default function Checkout() {
 
   if (lines.length === 0) {
     return (
-      <div className="app-shell" style={{ padding: '0 18px' }}>
+      <div className="page" style={{ padding: '0 18px' }}>
         <div className="row gap-10" style={{ paddingTop: 20 }}>
           <button className="icon-btn" onClick={() => navigate('/boutique')} aria-label="Retour">
             <ChevronLeft size={20} />
@@ -122,7 +122,7 @@ export default function Checkout() {
   };
 
   return (
-    <div className="app-shell" style={{ paddingBottom: 120 }}>
+    <div className="page" style={{ paddingBottom: 'calc(96px + var(--safe-b))' }}>
       <header className="topbar">
         <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Retour">
           <ChevronLeft size={20} />

@@ -25,7 +25,7 @@ export default function Confirmation() {
   if (!order) return null;
 
   return (
-    <div className="app-shell" style={{ padding: '0 18px', position: 'relative', overflow: 'hidden' }}>
+    <div className="page" style={{ padding: '0 18px', position: 'relative', overflow: 'hidden' }}>
       {confetti.map((c, i) => (
         <motion.div
           key={i}

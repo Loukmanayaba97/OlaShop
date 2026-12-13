@@ -60,7 +60,7 @@ export default function Stylist() {
   };
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+    <div className="page page-tabbar" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <header className="topbar">
         <div className="row gap-10">
           <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Retour">
@@ -295,7 +295,7 @@ export default function Stylist() {
         style={{
           position: 'sticky',
           bottom: 0,
-          padding: '12px 18px calc(12px + var(--tabbar) + var(--safe-b))',
+          padding: '12px 18px 14px',
           borderTop: '1px solid var(--line)',
         }}
       >
