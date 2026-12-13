@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { PRODUCTS, formatPrice, SHOP } from '../data/products';
-import { FEATURES, IS_LAUNCH, logOrder } from '../lib/config';
+import { IS_LAUNCH } from '../lib/config';
+import { ORDERS_WEBHOOK_READY, logOrder } from '../lib/orders';
 
 type Method = 'whatsapp' | 'momo' | 'cash';
 
@@ -324,7 +325,7 @@ export default function Checkout() {
         {IS_LAUNCH && (
           <p className="tiny" style={{ color: 'var(--gris-2)', marginTop: 8, lineHeight: 1.6 }}>
             Commande transmise sur WhatsApp
-            {FEATURES.orders.webhook ? ' et enregistrée dans le tableau de la boutique' : ''}. Aucun
+            {ORDERS_WEBHOOK_READY ? ' et enregistrée dans le tableau de la boutique' : ''}. Aucun
             paiement en ligne n’est débité à cette étape.
           </p>
         )}

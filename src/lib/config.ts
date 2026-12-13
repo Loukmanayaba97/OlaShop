@@ -37,10 +37,8 @@ export const FEATURES = {
   stylist: {
     provider: 'local' as 'local' | 'gemini' | 'openai',
   },
-  /** Commande : WhatsApp + journalisation Google Sheets (gratuit) */
+  /** Commande : WhatsApp + journalisation Google Sheets (voir lib/orders.ts) */
   orders: {
-    /** URL d'un Google Apps Script déployé en "application web" (gratuit) */
-    webhook: (import.meta.env.VITE_ORDERS_WEBHOOK as string | undefined) ?? '',
     whatsapp: true,
   },
   /** Analytics : Cloudflare Web Analytics (gratuit, sans cookie) */
@@ -59,24 +57,4 @@ export function initAnalytics() {
   s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
   s.dataset.cfBeacon = JSON.stringify({ token });
   document.head.appendChild(s);
-}
-
-/**
- * Journalisation gratuite des commandes dans un Google Sheet.
- * Sans webhook configuré : ne fait rien (la commande vit dans le téléphone + WhatsApp).
- */
-export async function logOrder(payload: Record<string, unknown>) {
-  const url = FEATURES.orders.webhook;
-  if (!url) return { ok: false, reason: 'no-webhook' as const };
-  try {
-    await fetch(url, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-    });
-    return { ok: true as const };
-  } catch {
-    return { ok: false as const, reason: 'network' };
-  }
 }

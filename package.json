@@ -7,7 +7,7 @@
     "build": "tsc -b --noCheck && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 5173",
     "typecheck": "tsc --noEmit",
-    "smoke": "NOCHUNK=1 vite build --outDir dist-smoke && node scripts/dbg.mjs"
+    "smoke": "NOCHUNK=1 vite build --outDir dist-smoke && node scripts/smoke-routes.mjs"
   },
   "repository": {
     "type": "git",
@@ -32,6 +32,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0"
