@@ -21,9 +21,15 @@ export const IS_LAUNCH = MODE === 'lancement';
  * Les autres valeurs = services payants, à activer plus tard.
  */
 export const FEATURES = {
-  /** Essayage : composition canvas sur l'appareil (gratuit) → plus tard FASHN / Replicate */
+  /**
+   * Essayage :
+   *  - "local"    → incrustation canvas sur l'appareil (instantané, hors-ligne)
+   *  - "hf-space" → IA réelle, gratuite, via les Spaces Hugging Face (IDM-VTON)
+   *  - "fashn"    → service payant, pour plus tard
+   */
   tryOn: {
-    provider: 'local' as 'local' | 'fashn' | 'replicate',
+    provider: (import.meta.env.VITE_TRYON_PROVIDER as 'local' | 'hf-space' | 'fashn' | undefined) ??
+      ('hf-space' as 'local' | 'hf-space' | 'fashn'),
     /** Détection de silhouette : MediaPipe Pose (gratuit, dans le navigateur) */
     poseDetection: true,
   },

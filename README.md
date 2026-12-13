@@ -24,11 +24,24 @@ vers du payant quand la cliente valide — **sans réécrire le code** (`src/lib
 | --- | --- | --- |
 | Hébergement | Netlify / Vercel / Cloudflare Pages (offre gratuite) | — |
 | Adresse | sous-domaine gratuit | nom de domaine `.bj` |
-| Essayage | MediaPipe Pose (détection silhouette, ~2 Mo) + composition canvas dans le téléphone | FASHN / Replicate (drapé photoréaliste) |
+| Essayage | **IDM-VTON via Hugging Face Spaces** (IA réelle, gratuite) + repli local MediaPipe | FASHN / Replicate (plus rapide, sans file) |
 | Styliste | moteur local déterministe | LLM (Gemini palier gratuit → payant) |
 | Commandes | WhatsApp + journal Google Sheets | back-office + paiement en ligne |
 | Statistiques | Cloudflare Web Analytics (sans cookie) | — |
 | Paiement | cash à la livraison / MoMo manuel | MTN MoMo API, FedaPay |
+
+### Essayage IA gratuit (Hugging Face)
+
+Les Spaces publics exposent leur modèle en API. `src/lib/aiTryOn.ts` appelle
+**IDM-VTON** sur les GPU gratuits de Hugging Face :
+
+```bash
+VITE_TRYON_PROVIDER=hf-space   # IA réelle
+VITE_HF_TOKEN=hf_...           # facultatif : compte gratuit → quota plus large
+```
+
+Comportement : file d'attente (10–90 s), quota GPU quotidien, puis **repli automatique**
+sur l'incrustation locale si le service est saturé. La cliente n'est jamais bloquée.
 
 ### Activer une option gratuite
 

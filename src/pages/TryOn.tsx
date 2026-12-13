@@ -27,7 +27,8 @@ import {
   type TryOnSettings,
 } from '../lib/tryon';
 import type { BodyAnchors } from '../lib/vision';
-import { IS_LAUNCH } from '../lib/config';
+import { FEATURES, IS_LAUNCH } from '../lib/config';
+import { aiTryOn } from '../lib/aiTryOn';
 
 export default function TryOn() {
   const { tryOnProduct, openTryOn, user, setUser, addToCart, notify } = useStore();
@@ -42,6 +43,10 @@ export default function TryOn() {
   const [busy, setBusy] = useState(false);
   const [anchors, setAnchors] = useState<BodyAnchors | null>(null);
   const [detecting, setDetecting] = useState(false);
+  const [aiResult, setAiResult] = useState<string | null>(null);
+  const [aiState, setAiState] = useState<'idle' | 'running' | 'done' | 'fallback'>('idle');
+  const [aiLabel, setAiLabel] = useState('');
+  const [aiEngine, setAiEngine] = useState<string | null>(null);
 
   useEffect(() => {
     if (tryOnProduct) setProduct(tryOnProduct);
@@ -102,8 +107,35 @@ export default function TryOn() {
       notify('Ajoutez d’abord une photo');
       return;
     }
+    setAiResult(null);
     setPhase('working');
     setStep(0);
+
+    // --- 1. IA réelle et gratuite (Spaces Hugging Face), si activée
+    if (FEATURES.tryOn.provider === 'hf-space' && product) {
+      setAiState('running');
+      const res = await aiTryOn(
+        photo,
+        product.tryOn?.cutout ?? product.image,
+        `${product.name}, ${product.tagline}`,
+        (label) => {
+          setAiLabel(label);
+          setStep(Math.min(TRYON_STEPS.length - 1, Math.round((label.length % 4) + 1)));
+        },
+      );
+      if (res.ok) {
+        setAiResult(res.image);
+        setAiEngine(res.engine);
+        setAiState('done');
+        setPhase('done');
+        notify(`Rendu IA en ${(res.ms / 1000).toFixed(1)} s ✦`);
+        return;
+      }
+      setAiState('fallback');
+      notify(res.message);
+    }
+
+    // --- 2. repli : incrustation locale (toujours disponible, hors-ligne)
     for (let i = 0; i < TRYON_STEPS.length; i++) {
       setStep(i);
       await new Promise((r) => setTimeout(r, 520));
@@ -384,15 +416,24 @@ export default function TryOn() {
               placeItems: 'center',
             }}
           >
-            <canvas
-              ref={canvasRef}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                display: phase === 'done' ? 'block' : 'none',
-              }}
-            />
+            {aiResult ? (
+              <img
+                src={aiResult}
+                alt={`Rendu IA — ${product?.name}`}
+                crossOrigin="anonymous"
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              <canvas
+                ref={canvasRef}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: phase === 'done' ? 'block' : 'none',
+                }}
+              />
+            )}
 
             {phase !== 'done' && (
               <div className="center" style={{ padding: 24 }}>
@@ -437,7 +478,7 @@ export default function TryOn() {
                 ) : (
                   <>
                     <div className="h-display" style={{ fontSize: 19 }}>
-                      {TRYON_STEPS[step]}
+                      {aiState === 'running' && aiLabel ? aiLabel : TRYON_STEPS[step]}
                     </div>
                     <div
                       style={{
@@ -472,7 +513,7 @@ export default function TryOn() {
                 }}
               >
                 <span className="chip chip-gold" style={{ backdropFilter: 'blur(10px)' }}>
-                  <Sparkles size={10} /> Rendu IA
+                  <Sparkles size={10} /> {aiResult ? 'Rendu IA' : 'Rendu local'}
                 </span>
               </div>
             )}
@@ -606,10 +647,20 @@ export default function TryOn() {
           <span>
             {IS_LAUNCH ? (
               <>
-                <b style={{ color: 'var(--or-clair)' }}>Mode lancement · 100 % gratuit.</b> La
-                détection de silhouette (MediaPipe) et le rendu tournent dans votre téléphone :
-                aucune photo n’est envoyée, aucun abonnement. Le passage à un rendu photoréaliste
-                (FASHN / Replicate) se fait par un simple réglage, une fois validé.
+                <b style={{ color: 'var(--or-clair)' }}>Mode lancement · 100 % gratuit.</b>{' '}
+                {FEATURES.tryOn.provider === 'hf-space' ? (
+                  <>
+                    Le rendu passe par le moteur IDM-VTON hébergé gratuitement sur Hugging Face
+                    (file d’attente possible). Votre photo est envoyée au service le temps du rendu.
+                    Si le quota gratuit est atteint, l’application bascule sur le rendu local, sans
+                    jamais bloquer la cliente.
+                  </>
+                ) : (
+                  <>
+                    Détection de silhouette et rendu exécutés dans le téléphone : aucune photo
+                    n’est envoyée.
+                  </>
+                )}
               </>
             ) : (
               <>
