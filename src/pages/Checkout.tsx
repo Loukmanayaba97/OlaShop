@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { PRODUCTS, formatPrice, SHOP } from '../data/products';
+import { FEATURES, IS_LAUNCH, logOrder } from '../lib/config';
 
 type Method = 'whatsapp' | 'momo' | 'cash';
 
@@ -96,6 +97,20 @@ export default function Checkout() {
         method === 'momo' ? 'Mobile Money' : method === 'cash' ? 'À la livraison' : 'À confirmer'
       }` +
       (note ? `%0A*Note* : ${note}` : '');
+
+    // Journalisation de la commande (gratuite : Google Sheets, si configuré)
+    await logOrder({
+      order: order.id,
+      date: order.date,
+      name,
+      phone,
+      city,
+      address,
+      note,
+      payment: order.payment,
+      total,
+      items: lines.map((l) => `${l.product.name} (${l.size}) x${l.qty}`),
+    });
 
     clearCart();
     setLoading(false);
@@ -306,6 +321,13 @@ export default function Checkout() {
         <div className="row gap-6 tiny mt-16" style={{ color: 'var(--gris-2)' }}>
           <ShieldCheck size={13} /> Vos informations servent uniquement à la livraison.
         </div>
+        {IS_LAUNCH && (
+          <p className="tiny" style={{ color: 'var(--gris-2)', marginTop: 8, lineHeight: 1.6 }}>
+            Commande transmise sur WhatsApp
+            {FEATURES.orders.webhook ? ' et enregistrée dans le tableau de la boutique' : ''}. Aucun
+            paiement en ligne n’est débité à cette étape.
+          </p>
+        )}
       </div>
 
       {/* Barre sticky */}

@@ -10,3 +10,4 @@ dist-ssr
 !.env.example
 dev-dist
 tsconfig.tsbuildinfo
+dist-smoke

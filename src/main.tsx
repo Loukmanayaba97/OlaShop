@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { StoreProvider } from './lib/store';
+import { initAnalytics } from './lib/config';
 import './styles/global.css';
+
+initAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

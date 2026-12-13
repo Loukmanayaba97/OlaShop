@@ -9,11 +9,43 @@ vêtements, sacs, chaussures et accessoires — avec **essayage virtuel par IA**
 | --- | --- |
 | **Catalogue** | 10 pièces, 5 catégories, recherche, filtres (budget, promos), tris |
 | **Fiche produit** | Couleurs, tailles, stock, avis, pièces similaires, commande directe WhatsApp |
-| **Miroir Magique** | Photo client + pièce → composition du look sur canvas (ancrage par zone, fondu, lumière dorée), réglages live, export JPG, partage natif |
+| **Miroir Magique** | Photo client + pièce → **détection de silhouette MediaPipe** (épaules/hanches réelles), composition canvas, fondu, lumière dorée, réglages live, export JPG, partage natif |
 | **Styliste Ola** | Chat IA qui compose une tenue complète selon occasion, budget et style |
 | **Panier & commande** | Panier persistant, livraison offerte dès 40 000 F, checkout WhatsApp / Mobile Money / cash |
 | **Suivi** | Confirmation animée + timeline de livraison, historique dans le profil |
 | **PWA** | Installable, mode hors-ligne, thème noir/or/rose fidèle au logo |
+
+## Mode lancement : 100 % gratuit
+
+L'application est conçue pour tourner **sans aucun service payant** au lancement, puis basculer
+vers du payant quand la cliente valide — **sans réécrire le code** (`src/lib/config.ts`).
+
+| Brique | Aujourd'hui (0 F) | Plus tard (payant) |
+| --- | --- | --- |
+| Hébergement | Netlify / Vercel / Cloudflare Pages (offre gratuite) | — |
+| Adresse | sous-domaine gratuit | nom de domaine `.bj` |
+| Essayage | MediaPipe Pose (détection silhouette, ~2 Mo) + composition canvas dans le téléphone | FASHN / Replicate (drapé photoréaliste) |
+| Styliste | moteur local déterministe | LLM (Gemini palier gratuit → payant) |
+| Commandes | WhatsApp + journal Google Sheets | back-office + paiement en ligne |
+| Statistiques | Cloudflare Web Analytics (sans cookie) | — |
+| Paiement | cash à la livraison / MoMo manuel | MTN MoMo API, FedaPay |
+
+### Activer une option gratuite
+
+Copier `.env.example` en `.env` et remplir (toutes les variables sont optionnelles) :
+
+```bash
+VITE_ORDERS_WEBHOOK=...   # commandes → Google Sheet
+VITE_CF_ANALYTICS=...     # visites anonymes
+```
+
+### Basculer vers le mode complet
+
+```bash
+VITE_MODE=complet
+```
+
+L'interface, les textes et les mentions changent automatiquement (`IS_LAUNCH`).
 
 ## Démarrer
 
@@ -30,6 +62,8 @@ npm run preview
 src/
   data/products.ts     # catalogue, tarifs, boutique
   lib/store.tsx        # panier, favoris, commandes, profil (localStorage)
+  lib/config.ts        # mode lancement / complet, options gratuites, analytics
+  lib/vision.ts        # détection de silhouette (MediaPipe locale + heuristique)
   lib/tryon.ts         # moteur d'essayage (canvas) — prêt pour une API IA
   lib/stylist.ts       # moteur de composition de tenues + réponses du styliste
   components/          # navigation, cartes produits, panier, toast
@@ -49,7 +83,10 @@ const res = await fetch('/api/tryon', {
 });
 ```
 
-La photo ne quitte jamais l'appareil dans la démo (traitement 100 % local).
+La photo ne quitte jamais l'appareil en mode lancement : détection et rendu sont locaux.
+
+Si le modèle MediaPipe n'est pas joignable (hors-ligne, CDN bloqué), une heuristique locale
+analyse la luminosité de la photo et estime la silhouette — l'essayage continue de fonctionner.
 
 ## Identité
 

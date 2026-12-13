@@ -1,4 +1,5 @@
 import type { Product } from '../data/products';
+import { anchorToZone, detectBody, type BodyAnchors } from './vision';
 
 export type TryOnSettings = {
   scale: number; // 0.5 → 1.8
@@ -21,16 +22,9 @@ export const DEFAULT_SETTINGS: TryOnSettings = {
 };
 
 /**
- * Ancrage par défaut de chaque zone du corps, en fraction de la photo.
- * Utilisé pour positionner le vêtement intelligemment selon sa catégorie.
+ * Le placement n'est plus figé : il vient de la détection de silhouette
+ * (voir lib/vision.ts — MediaPipe Pose, gratuit et exécuté sur l'appareil).
  */
-const ZONE_ANCHOR: Record<string, { cx: number; cy: number; w: number }> = {
-  haut: { cx: 0.5, cy: 0.44, w: 0.72 },
-  bas: { cx: 0.5, cy: 0.7, w: 0.66 },
-  pieds: { cx: 0.5, cy: 0.9, w: 0.6 },
-  tete: { cx: 0.5, cy: 0.16, w: 0.34 },
-  main: { cx: 0.74, cy: 0.7, w: 0.3 },
-};
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -78,7 +72,7 @@ export async function renderTryOn(
   photoSrc: string,
   product: Product | null,
   s: TryOnSettings,
-  opts: { watermark?: boolean; size?: number } = {},
+  opts: { watermark?: boolean; size?: number; anchors?: BodyAnchors | null } = {},
 ) {
   const OUT = opts.size ?? 1080;
   const photo = await loadImage(photoSrc);
@@ -113,11 +107,14 @@ export async function renderTryOn(
   // --- Incrustation de la pièce ---
   if (product) {
     const garment = await loadImage(product.image);
-    const zone = ZONE_ANCHOR[product.tryOn?.zone ?? 'haut'];
+    const zoneName = product.tryOn?.zone ?? 'haut';
+    // ancrage réel (MediaPipe / heuristique) si disponible, sinon gabarit
+    const anchors = opts.anchors ?? (await detectBody(photo));
+    const zone = anchorToZone(anchors, zoneName);
     const w = OUT * zone.w * s.scale;
     const h = w; // les visuels produits sont carrés
 
-    const cx = OUT * (0.5 + zone.cx - 0.5 + s.x);
+    const cx = OUT * (zone.cx + s.x);
     const cy = OUT * (zone.cy + s.y);
 
     // Masque progressif pour fondre les bords du produit dans la photo
@@ -204,3 +201,13 @@ export const TRYON_STEPS = [
   'Correction de la lumière & des ombres…',
   'Finalisation du look ✦',
 ];
+
+/** Précharge le modèle de pose et renvoie les ancres pour une photo. */
+export async function prepareAnchors(photoSrc: string): Promise<BodyAnchors | null> {
+  try {
+    const img = await loadImage(photoSrc);
+    return await detectBody(img);
+  } catch {
+    return null;
+  }
+}

@@ -116,3 +116,45 @@ export function reply(input: string, ctx: StylistContext): string {
     return 'Pour un sac, le Sac Majesté (32 000 F) est notre signature. Plus léger et soirée : la Pochette Rose (18 500 F).';
   return `Bonne idée ✦ ${composeOutfit(ctx).message}`;
 }
+
+
+/**
+ * Réponse enrichie si une clé Gemini gratuite est fournie (VITE_GEMINI_KEY).
+ * Sans clé : aucune requête réseau, le moteur local répond (mode lancement).
+ */
+export async function replySmart(input: string, ctx: StylistContext): Promise<string> {
+  const key = import.meta.env.VITE_GEMINI_KEY as string | undefined;
+  if (!key) return reply(input, ctx);
+
+  const catalogue = PRODUCTS.map(
+    (p) => `${p.name} | ${p.category} | ${p.price} F | ${p.tagline}`,
+  ).join('\n');
+
+  const prompt = `Tu es Ola, styliste de la boutique OlaShop à Cotonou (Bénin).
+Ton : chaleureux, élégant, concis (3 phrases max), tu tutoies ou vouvoies avec respect, tu utilises ✦ avec parcimonie.
+Occasion : ${ctx.occasion ?? 'non précisée'} · Budget : ${ctx.budget} F · Style : ${ctx.style ?? 'libre'}.
+Catalogue (nom | catégorie | prix | description) :
+${catalogue}
+Réponds uniquement en français, sans listes à puces, en recommandant des pièces du catalogue.`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: prompt }] },
+          contents: [{ role: 'user', parts: [{ text: input }] }],
+          generationConfig: { temperature: 0.8, maxOutputTokens: 220 },
+        }),
+      },
+    );
+    if (!res.ok) return reply(input, ctx);
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    return text?.trim() || reply(input, ctx);
+  } catch {
+    return reply(input, ctx); // hors-ligne → moteur local
+  }
+}

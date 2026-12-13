@@ -8,7 +8,7 @@ import {
   QUICK_REPLIES,
   STYLES,
   composeOutfit,
-  reply,
+  replySmart,
   type Occasion,
   type Style,
 } from '../lib/stylist';
@@ -38,8 +38,8 @@ export default function Stylist() {
     if (!text.trim()) return;
     push({ from: 'me', text });
     setInput('');
-    setTimeout(() => {
-      const m = reply(text, { occasion, budget, style });
+    setTimeout(async () => {
+      const m = await replySmart(text, { occasion, budget, style });
       push({ from: 'ola', text: m });
     }, 650);
   };

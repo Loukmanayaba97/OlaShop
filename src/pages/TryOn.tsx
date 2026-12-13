@@ -13,6 +13,7 @@ import {
   ScanFace,
   Wand2,
   Info,
+  Wifi,
 } from 'lucide-react';
 import { TopBar } from '../components/Chrome';
 import { PRODUCTS, formatPrice, type Product } from '../data/products';
@@ -21,9 +22,12 @@ import {
   DEFAULT_SETTINGS,
   TRYON_STEPS,
   fileToDataUrl,
+  prepareAnchors,
   renderTryOn,
   type TryOnSettings,
 } from '../lib/tryon';
+import type { BodyAnchors } from '../lib/vision';
+import { IS_LAUNCH } from '../lib/config';
 
 export default function TryOn() {
   const { tryOnProduct, openTryOn, user, setUser, addToCart, notify } = useStore();
@@ -36,10 +40,26 @@ export default function TryOn() {
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [anchors, setAnchors] = useState<BodyAnchors | null>(null);
+  const [detecting, setDetecting] = useState(false);
 
   useEffect(() => {
     if (tryOnProduct) setProduct(tryOnProduct);
   }, [tryOnProduct]);
+
+  // Si une photo est déjà en mémoire (retour sur la page), on récupère les ancres
+  useEffect(() => {
+    if (!photo || anchors || detecting) return;
+    let alive = true;
+    setDetecting(true);
+    prepareAnchors(photo)
+      .then((a) => alive && setAnchors(a))
+      .finally(() => alive && setDetecting(false));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photo]);
 
   // rendu live pendant l'ajustement
   useEffect(() => {
@@ -47,14 +67,14 @@ export default function TryOn() {
     let cancelled = false;
     const draw = async () => {
       if (!canvasRef.current) return;
-      await renderTryOn(canvasRef.current, photo, product, settings);
+      await renderTryOn(canvasRef.current, photo, product, settings, { anchors });
       if (cancelled) return;
     };
     draw();
     return () => {
       cancelled = true;
     };
-  }, [photo, product, settings, phase]);
+  }, [photo, product, settings, phase, anchors]);
 
   const handleFile = async (f?: File) => {
     if (!f) return;
@@ -67,6 +87,14 @@ export default function TryOn() {
     setUser({ tryOnPhoto: url });
     setPhase('setup');
     setSettings(DEFAULT_SETTINGS);
+    // détection de silhouette locale (gratuite)
+    setDetecting(true);
+    try {
+      const a = await prepareAnchors(url);
+      setAnchors(a);
+    } finally {
+      setDetecting(false);
+    }
   };
 
   const generate = async () => {
@@ -312,7 +340,13 @@ export default function TryOn() {
                 <Check size={14} color="var(--or)" /> Photo prête
               </div>
               <div className="tiny muted" style={{ marginTop: 3 }}>
-                Traitée localement sur votre appareil
+                {detecting
+                  ? 'Analyse de la silhouette…'
+                  : anchors?.source === 'pose'
+                    ? 'Silhouette détectée · épaules & hanches ✓'
+                    : anchors
+                      ? 'Silhouette estimée ✓'
+                      : 'Traitée localement sur votre appareil'}
               </div>
               <div className="row gap-6" style={{ marginTop: 8 }}>
                 <button className="chip chip-dark" onClick={() => camRef.current?.click()}>
@@ -569,9 +603,19 @@ export default function TryOn() {
         >
           <Info size={13} style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
-            Démonstration : le rendu est composé en direct sur votre appareil. La version
-            commerciale se connecte à un moteur d’essayage IA (FASHN, Replicate) pour un drapé
-            photoréaliste.
+            {IS_LAUNCH ? (
+              <>
+                <b style={{ color: 'var(--or-clair)' }}>Mode lancement · 100 % gratuit.</b> La
+                détection de silhouette (MediaPipe) et le rendu tournent dans votre téléphone :
+                aucune photo n’est envoyée, aucun abonnement. Le passage à un rendu photoréaliste
+                (FASHN / Replicate) se fait par un simple réglage, une fois validé.
+              </>
+            ) : (
+              <>
+                Rendu photoréaliste activé par un moteur d’essayage IA. Vos photos sont traitées
+                puis supprimées.
+              </>
+            )}
           </span>
         </div>
       </section>
