@@ -25,12 +25,14 @@ function ScrollTop() {
 export default function App() {
   const location = useLocation();
   const prevPath = useRef(location.pathname);
-  const hideTab = location.pathname.startsWith('/commande') || location.pathname.startsWith('/confirmation');
+  const hideTab =
+    location.pathname.startsWith('/commande') || location.pathname.startsWith('/confirmation');
 
   /**
-   * Le mouvement de sortie de page ne doit PAS se jouer quand la barre
-   * d'onglets apparaît/disparaît (commande ↔ confirmation), sinon la barre
-   * semble décoller / se figer à mi-hauteur.
+   * IMPORTANT — pourquoi la barre est HORS de <AnimatePresence> :
+   * une animation qui translate le conteneur de page entraînait la barre
+   * de navigation (rendue dans le même arbre) et la faisait décoller du bas.
+   * La barre est donc rendue en dernier, en dehors de tout conteneur animé.
    */
   const tabVisibilityChanged =
     prevPath.current.startsWith('/commande') !== location.pathname.startsWith('/commande') ||
@@ -41,33 +43,38 @@ export default function App() {
   }, [location.pathname]);
 
   return (
-    <div className="app-shell">
+    <>
       <ScrollTop />
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main
-          key={location.pathname}
-          initial={{ opacity: 0, y: hideTab ? 6 : 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={tabVisibilityChanged ? { opacity: 0 } : { opacity: 0, y: -6 }}
-          transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
-        >
-          <Routes location={location}>
-            <Route path="/" element={<Home />} />
-            <Route path="/boutique" element={<Shop />} />
-            <Route path="/produit/:id" element={<ProductDetail />} />
-            <Route path="/essayage" element={<TryOn />} />
-            <Route path="/favoris" element={<Wishlist />} />
-            <Route path="/styliste" element={<Stylist />} />
-            <Route path="/commande" element={<Checkout />} />
-            <Route path="/confirmation/:id" element={<Confirmation />} />
-            <Route path="/profil" element={<Profile />} />
-            <Route path="*" element={<Home />} />
-          </Routes>
-        </motion.main>
-      </AnimatePresence>
+
+      <div className="app-shell">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.main
+            key={location.pathname}
+            initial={{ opacity: 0, y: hideTab ? 6 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={tabVisibilityChanged ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+            style={{ minHeight: '100dvh' }}
+          >
+            <Routes location={location}>
+              <Route path="/" element={<Home />} />
+              <Route path="/boutique" element={<Shop />} />
+              <Route path="/produit/:id" element={<ProductDetail />} />
+              <Route path="/essayage" element={<TryOn />} />
+              <Route path="/favoris" element={<Wishlist />} />
+              <Route path="/styliste" element={<Stylist />} />
+              <Route path="/commande" element={<Checkout />} />
+              <Route path="/confirmation/:id" element={<Confirmation />} />
+              <Route path="/profil" element={<Profile />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </motion.main>
+        </AnimatePresence>
+      </div>
+
       <CartSheet />
       <Toast />
       {!hideTab && <TabBar />}
-    </div>
+    </>
   );
 }

@@ -116,7 +116,7 @@ input::placeholder {
   position: relative;
   /* la place de la barre d'onglets n'est plus réservée ici : chaque page
      gère son propre bas de contenu (voir .page / .page-tabbar) */
-  overflow-x: hidden;
+  isolation: isolate;
 }
 
 /* Page avec barre d'onglets : on réserve la hauteur exacte de la barre */
@@ -303,10 +303,11 @@ input::placeholder {
 .tabbar {
   position: fixed;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   width: 100%;
   max-width: 520px;
+  margin-inline: auto;
   z-index: 50;
   padding: 8px 14px calc(8px + var(--safe-b));
   display: grid;
@@ -316,7 +317,7 @@ input::placeholder {
   border-top: 1px solid rgba(216, 176, 92, 0.22);
   /* sous la barre système, pas de transparence douteuse */
   box-shadow: 0 -14px 30px -18px rgba(0, 0, 0, 0.95);
-  will-change: transform;
+  transform: translateZ(0);
 }
 .tab {
   display: flex;
