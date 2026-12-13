@@ -11,28 +11,30 @@ export type Product = {
   description: string;
   colors: { name: string; hex: string }[];
   sizes: string[];
-  rating: number;
-  reviews: number;
+  /** numéro de modèle, cité par la cliente sur WhatsApp (« le N° 07 ») */
+  numero: string;
+  /** mention factuelle uniquement (ex. « Nouveau ») — jamais de « best-seller » inventé */
   badge?: string;
+  /** présent = essayable (vêtements seulement pour la démo) */
   tryOn?: { zone: 'haut' | 'bas' | 'pieds' | 'tete' | 'main'; tint: string };
   stock: number;
 };
 
-export const CATEGORIES: { id: Category | 'tout'; label: string; icon: string; sub: string }[] = [
-  { id: 'tout', label: 'Tout', icon: '✦', sub: 'La collection' },
-  { id: 'robes', label: 'Robes', icon: '◈', sub: 'Soirée & jour' },
-  { id: 'hauts', label: 'Ensembles', icon: '❖', sub: 'Coordonnés' },
-  { id: 'sacs', label: 'Sacs', icon: '◆', sub: 'Maroquinerie' },
-  { id: 'chaussures', label: 'Chaussures', icon: '◇', sub: 'Talons & sneakers' },
-  { id: 'accessoires', label: 'Accessoires', icon: '✧', sub: 'Bijoux & lunettes' },
+export const CATEGORIES: { id: Category | 'tout'; label: string; sub: string }[] = [
+  { id: 'tout', label: 'Tout', sub: 'La collection' },
+  { id: 'robes', label: 'Robes', sub: 'Soirée & jour' },
+  { id: 'hauts', label: 'Ensembles', sub: 'Coordonnés' },
+  { id: 'sacs', label: 'Sacs', sub: 'Maroquinerie' },
+  { id: 'chaussures', label: 'Chaussures', sub: 'Talons & sneakers' },
+  { id: 'accessoires', label: 'Accessoires', sub: 'Bijoux & lunettes' },
 ];
 
 export const PRODUCTS: Product[] = [
   {
     id: 'robe-doree',
+    numero: '01',
     name: 'Robe Majesté',
     price: 28500,
-    oldPrice: 34000,
     category: 'robes',
     image: '/img/p-robe-doree.jpg',
     tagline: 'Satin doré, drapé à l’épaule',
@@ -44,14 +46,12 @@ export const PRODUCTS: Product[] = [
       { name: 'Rose poudré', hex: '#E3A0B2' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
-    rating: 4.9,
-    reviews: 128,
-    badge: 'Best-seller',
     tryOn: { zone: 'haut', tint: '#D8B05C' },
     stock: 7,
   },
   {
     id: 'ensemble-rose',
+    numero: '02',
     name: 'Ensemble Impératrice',
     price: 24000,
     category: 'hauts',
@@ -65,17 +65,14 @@ export const PRODUCTS: Product[] = [
       { name: 'Bordeaux', hex: '#6B2136' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
-    rating: 4.8,
-    reviews: 96,
-    badge: 'Nouveau',
     tryOn: { zone: 'haut', tint: '#E3A0B2' },
     stock: 12,
   },
   {
     id: 'ensemble-blanc',
+    numero: '03',
     name: 'Ensemble Lumière',
     price: 21000,
-    oldPrice: 26000,
     category: 'hauts',
     image: '/img/p-ensemble-blanc.jpg',
     tagline: 'Lin ivoire, top & jupe longue',
@@ -86,13 +83,12 @@ export const PRODUCTS: Product[] = [
       { name: 'Sable', hex: '#D5C0A6' },
     ],
     sizes: ['S', 'M', 'L'],
-    rating: 4.7,
-    reviews: 61,
     tryOn: { zone: 'haut', tint: '#F1E6D8' },
     stock: 9,
   },
   {
     id: 'sac-majeste',
+    numero: '04',
     name: 'Sac Majesté',
     price: 32000,
     category: 'sacs',
@@ -106,14 +102,11 @@ export const PRODUCTS: Product[] = [
       { name: 'Nude', hex: '#C9A38B' },
     ],
     sizes: ['Unique'],
-    rating: 5,
-    reviews: 47,
-    badge: 'Pièce signature',
-    tryOn: { zone: 'main', tint: '#D8B05C' },
     stock: 4,
   },
   {
     id: 'pochette-rose',
+    numero: '05',
     name: 'Pochette Rose',
     price: 18500,
     category: 'sacs',
@@ -126,13 +119,11 @@ export const PRODUCTS: Product[] = [
       { name: 'Noir', hex: '#1A1618' },
     ],
     sizes: ['Unique'],
-    rating: 4.8,
-    reviews: 33,
-    tryOn: { zone: 'main', tint: '#E3A0B2' },
     stock: 8,
   },
   {
     id: 'escarpins-or',
+    numero: '06',
     name: 'Escarpins Éclat',
     price: 26500,
     category: 'chaussures',
@@ -145,17 +136,13 @@ export const PRODUCTS: Product[] = [
       { name: 'Argent', hex: '#C9CDD2' },
     ],
     sizes: ['36', '37', '38', '39', '40', '41'],
-    rating: 4.6,
-    reviews: 74,
-    badge: 'Coup de cœur',
-    tryOn: { zone: 'pieds', tint: '#D8B05C' },
     stock: 11,
   },
   {
     id: 'sneakers-blanc',
+    numero: '07',
     name: 'Sneakers Prestige',
     price: 23000,
-    oldPrice: 27000,
     category: 'chaussures',
     image: '/img/p-sneakers.jpg',
     tagline: 'Cuir blanc, détails dorés',
@@ -166,13 +153,11 @@ export const PRODUCTS: Product[] = [
       { name: 'Noir', hex: '#1A1618' },
     ],
     sizes: ['36', '37', '38', '39', '40', '41'],
-    rating: 4.7,
-    reviews: 88,
-    tryOn: { zone: 'pieds', tint: '#F7F4EF' },
     stock: 15,
   },
   {
     id: 'lunettes-cat',
+    numero: '08',
     name: 'Lunettes Cat-Eye',
     price: 12000,
     category: 'accessoires',
@@ -185,13 +170,11 @@ export const PRODUCTS: Product[] = [
       { name: 'Noir', hex: '#1A1618' },
     ],
     sizes: ['Unique'],
-    rating: 4.9,
-    reviews: 152,
-    tryOn: { zone: 'tete', tint: '#D8B05C' },
     stock: 20,
   },
   {
     id: 'turban-rose',
+    numero: '09',
     name: 'Turban Soie Rose',
     price: 8500,
     category: 'accessoires',
@@ -205,13 +188,11 @@ export const PRODUCTS: Product[] = [
       { name: 'Noir', hex: '#1A1618' },
     ],
     sizes: ['Unique'],
-    rating: 4.8,
-    reviews: 41,
-    tryOn: { zone: 'tete', tint: '#E3A0B2' },
     stock: 18,
   },
   {
     id: 'hoops-or',
+    numero: '10',
     name: 'Créoles Impériales',
     price: 9500,
     category: 'accessoires',
@@ -224,10 +205,6 @@ export const PRODUCTS: Product[] = [
       { name: 'Or rose', hex: '#E0A388' },
     ],
     sizes: ['Unique'],
-    rating: 5,
-    reviews: 96,
-    badge: 'Best-seller',
-    tryOn: { zone: 'tete', tint: '#D8B05C' },
     stock: 24,
   },
 ];
@@ -243,7 +220,8 @@ export const SHOP = {
   phonePretty: '+229 67 02 18 11',
   whatsapp: '22967021811',
   city: 'Cotonou, Bénin',
-  instagram: '@olashop',
+  /** à renseigner quand la propriétaire l'aura confirmé */
+  instagram: '',
   delivery: 1500,
   freeDeliveryFrom: 40000,
 };

@@ -9,13 +9,13 @@ export type StylistContext = {
   style: Style | null;
 };
 
-export const OCCASIONS: { id: Occasion; label: string; emoji: string }[] = [
-  { id: 'mariage', label: 'Mariage', emoji: '💍' },
-  { id: 'soiree', label: 'Soirée', emoji: '✨' },
-  { id: 'bureau', label: 'Bureau', emoji: '💼' },
-  { id: 'eglise', label: 'Culte', emoji: '🕊️' },
-  { id: 'rendezvous', label: 'Rendez-vous', emoji: '🥂' },
-  { id: 'decontracte', label: 'Décontracté', emoji: '☀️' },
+export const OCCASIONS: { id: Occasion; label: string }[] = [
+  { id: 'mariage', label: 'Mariage' },
+  { id: 'soiree', label: 'Soirée' },
+  { id: 'bureau', label: 'Bureau' },
+  { id: 'eglise', label: 'Culte' },
+  { id: 'rendezvous', label: 'Rendez-vous' },
+  { id: 'decontracte', label: 'Décontracté' },
 ];
 
 export const STYLES: { id: Style; label: string }[] = [
@@ -51,9 +51,9 @@ export function composeOutfit(ctx: StylistContext): { outfit: Product[]; total: 
     [...pool]
       .filter((p) => p.category === 'robes' || p.category === 'hauts')
       .sort((a, b) => {
+        // critères réels uniquement : place dans le budget, style demandé (aucune popularité inventée)
         const score = (p: Product) =>
-          p.rating * 10 +
-          (p.badge ? 6 : 0) +
+          (p.price <= ctx.budget * 0.6 ? 10 : p.price <= ctx.budget ? 5 : -20) +
           (ctx.style === 'glamour' ? (p.category === 'robes' ? 8 : 0) : 0) +
           (ctx.style === 'minimal' ? (p.category === 'hauts' ? 6 : 0) : 0) +
           (ctx.style === 'audacieux' && p.tryOn?.tint.includes('E8') ? 5 : 0);
@@ -83,7 +83,7 @@ export function composeOutfit(ctx: StylistContext): { outfit: Product[]; total: 
     `Pour ${occLabel.toLowerCase()}, je vous vois très bien avec « ${hero.name} » — ${hero.tagline.toLowerCase()}. ` +
     `J’ajoute ${shoes?.name ?? 'une paire assortie'} et ${acc?.name ?? 'un accessoire doré'} pour la touche finale. ` +
     `Total : ${formatPrice(total)}, ` +
-    (total <= ctx.budget ? 'dans votre budget ✦' : 'on peut ajuster si besoin.') +
+    (total <= ctx.budget ? 'dans votre budget.' : 'on peut ajuster si besoin.') +
     ' Vous voulez l’essayer virtuellement ?';
 
   return { outfit, total, message };
@@ -101,9 +101,9 @@ export const QUICK_REPLIES = [
 export function reply(input: string, ctx: StylistContext): string {
   const s = input.toLowerCase();
   if (/(bonjour|salut|hello|bonsoir)/.test(s))
-    return 'Bonjour et bienvenue chez OlaShop ✦ Je suis Ola, votre styliste. Dites-moi l’occasion, et je compose le look parfait.';
+    return 'Bonjour et bienvenue chez OlaShop. Je suis Ola, votre styliste. Dites-moi l’occasion, et je compose le look parfait.';
   if (/(merci|super|parfait)/.test(s))
-    return 'Avec plaisir ✦ Voulez-vous que j’ajoute cette tenue à votre panier ?';
+    return 'Avec plaisir. Voulez-vous que j’ajoute cette tenue à votre panier ?';
   if (/(taille|mesure)/.test(s))
     return 'Nos tailles vont du S au XL (36–41 pour les chaussures). En cas d’hésitation, prenez la taille au-dessus : nos échanges sont gratuits sous 7 jours.';
   if (/(livraison|delai|délai)/.test(s))
@@ -111,16 +111,19 @@ export function reply(input: string, ctx: StylistContext): string {
   if (/(prix|budget|cher)/.test(s))
     return `Nos pièces vont de 8 500 F à 32 000 F. Avec votre budget de ${formatPrice(ctx.budget)}, je peux composer une tenue complète.`;
   if (/(essay|photo|miroir)/.test(s))
-    return 'Le Miroir Magique vous permet de vous voir porter la pièce : ajoutez votre photo dans l’onglet Miroir, en 3 secondes c’est fait ✦';
+    return 'Le Miroir vous permet de vous voir porter la pièce : ajoutez une photo en pied ou un selfie dans l’onglet Miroir, et votre portrait arrive en quelques secondes.';
   if (/(sac)/.test(s))
     return 'Pour un sac, le Sac Majesté (32 000 F) est notre signature. Plus léger et soirée : la Pochette Rose (18 500 F).';
-  return `Bonne idée ✦ ${composeOutfit(ctx).message}`;
+  return `Bonne idée. ${composeOutfit(ctx).message}`;
 }
 
 
 /**
  * Réponse enrichie si une clé Gemini gratuite est fournie (VITE_GEMINI_KEY).
  * Sans clé : aucune requête réseau, le moteur local répond (mode lancement).
+ *
+ * TODO sécurité : toute variable VITE_* est copiée dans le JavaScript public, donc cette clé
+ * serait visible par n'importe qui. À déplacer côté serveur (comme /api/tryon) avant de l'activer.
  */
 export async function replySmart(input: string, ctx: StylistContext): Promise<string> {
   const key = import.meta.env.VITE_GEMINI_KEY as string | undefined;
@@ -131,7 +134,7 @@ export async function replySmart(input: string, ctx: StylistContext): Promise<st
   ).join('\n');
 
   const prompt = `Tu es Ola, styliste de la boutique OlaShop à Cotonou (Bénin).
-Ton : chaleureux, élégant, concis (3 phrases max), tu tutoies ou vouvoies avec respect, tu utilises ✦ avec parcimonie.
+Ton : chaleureux, élégant, concis (3 phrases max), tu tutoies ou vouvoies avec respect, sans emoji.
 Occasion : ${ctx.occasion ?? 'non précisée'} · Budget : ${ctx.budget} F · Style : ${ctx.style ?? 'libre'}.
 Catalogue (nom | catégorie | prix | description) :
 ${catalogue}

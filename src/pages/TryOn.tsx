@@ -21,18 +21,32 @@ import { useStore } from '../lib/store';
 import {
   DEFAULT_SETTINGS,
   TRYON_STEPS,
+  drawAiResult,
   fileToDataUrl,
+  generateAiTryOn,
   prepareAnchors,
   renderTryOn,
+  type TryOnMode,
   type TryOnSettings,
 } from '../lib/tryon';
 import type { BodyAnchors } from '../lib/vision';
-import { IS_LAUNCH } from '../lib/config';
+import { FEATURES } from '../lib/config';
+
+const USE_AI = FEATURES.tryOn.provider !== 'local';
+const AI_STEPS = [
+  'Envoi de votre photo…',
+  'Lecture de la pièce…',
+  'Habillage en cours…',
+  'Ajustement des plis et de la lumière…',
+  'Derniers détails…',
+];
 
 export default function TryOn() {
   const { tryOnProduct, openTryOn, user, setUser, addToCart, notify } = useStore();
   const [photo, setPhoto] = useState<string | null>(user.tryOnPhoto ?? null);
-  const [product, setProduct] = useState<Product | null>(tryOnProduct ?? PRODUCTS[0]);
+  const [product, setProduct] = useState<Product | null>(
+    tryOnProduct?.tryOn ? tryOnProduct : (PRODUCTS.find((p) => p.tryOn) ?? null),
+  );
   const [settings, setSettings] = useState<TryOnSettings>(DEFAULT_SETTINGS);
   const [phase, setPhase] = useState<'setup' | 'working' | 'done'>('setup');
   const [step, setStep] = useState(0);
@@ -42,14 +56,19 @@ export default function TryOn() {
   const [busy, setBusy] = useState(false);
   const [anchors, setAnchors] = useState<BodyAnchors | null>(null);
   const [detecting, setDetecting] = useState(false);
+  const [mode, setMode] = useState<TryOnMode>('corps');
+  const [consent, setConsent] = useState(false);
+  const [aiResult, setAiResult] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const steps = USE_AI ? AI_STEPS : TRYON_STEPS;
 
   useEffect(() => {
-    if (tryOnProduct) setProduct(tryOnProduct);
+    if (tryOnProduct?.tryOn) setProduct(tryOnProduct);
   }, [tryOnProduct]);
 
   // Si une photo est déjà en mémoire (retour sur la page), on récupère les ancres
   useEffect(() => {
-    if (!photo || anchors || detecting) return;
+    if (USE_AI || !photo || anchors || detecting) return;
     let alive = true;
     setDetecting(true);
     prepareAnchors(photo)
@@ -63,7 +82,7 @@ export default function TryOn() {
 
   // rendu live pendant l'ajustement
   useEffect(() => {
-    if (!photo || phase !== 'done') return;
+    if (!photo || phase !== 'done' || USE_AI) return;
     let cancelled = false;
     const draw = async () => {
       if (!canvasRef.current) return;
@@ -76,6 +95,11 @@ export default function TryOn() {
     };
   }, [photo, product, settings, phase, anchors]);
 
+  // résultat IA dessiné dans le canvas (affichage, téléchargement, partage)
+  useEffect(() => {
+    if (USE_AI && phase === 'done' && aiResult && canvasRef.current) drawAiResult(canvasRef.current, aiResult);
+  }, [aiResult, phase]);
+
   const handleFile = async (f?: File) => {
     if (!f) return;
     if (f.size > 12 * 1024 * 1024) {
@@ -85,9 +109,12 @@ export default function TryOn() {
     const url = await fileToDataUrl(f);
     setPhoto(url);
     setUser({ tryOnPhoto: url });
+    setAiResult(null);
+    setError(null);
     setPhase('setup');
     setSettings(DEFAULT_SETTINGS);
-    // détection de silhouette locale (gratuite)
+    if (USE_AI) return;
+    // détection de silhouette locale (aperçu hors ligne)
     setDetecting(true);
     try {
       const a = await prepareAnchors(url);
@@ -100,6 +127,32 @@ export default function TryOn() {
   const generate = async () => {
     if (!photo) {
       notify('Ajoutez d’abord une photo');
+      return;
+    }
+    if (USE_AI) {
+      if (!product) return;
+      if (!consent) {
+        notify('Cochez l’accord d’envoi de la photo');
+        return;
+      }
+      setError(null);
+      setPhase('working');
+      setStep(0);
+      // les étapes avancent pendant l'attente réelle (20 à 60 s)
+      let i = 0;
+      const timer = setInterval(() => {
+        i = Math.min(i + 1, AI_STEPS.length - 1);
+        setStep(i);
+      }, 6000);
+      try {
+        setAiResult(await generateAiTryOn(photo, product.id, mode));
+        setPhase('done');
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'La génération a échoué.');
+        setPhase('setup');
+      } finally {
+        clearInterval(timer);
+      }
       return;
     }
     setPhase('working');
@@ -119,7 +172,7 @@ export default function TryOn() {
     a.download = `olashop-essayage-${product?.id ?? 'look'}.jpg`;
     a.click();
     setBusy(false);
-    notify('Look enregistré ✦');
+    notify('Look enregistré');
   };
 
   const share = async () => {
@@ -134,7 +187,7 @@ export default function TryOn() {
         await navigator.share({
           files: [file],
           title: 'Mon look OlaShop',
-          text: `J’ai essayé « ${product?.name} » sur OlaShop ✦`,
+          text: `J’ai essayé « ${product?.name} » sur OlaShop`,
         });
       } else {
         notify('Partage non disponible sur cet appareil');
@@ -147,12 +200,12 @@ export default function TryOn() {
   const addLook = () => {
     if (!product) return;
     addToCart(product, product.sizes[0], product.colors[0].name);
-    notify(`${product.name} ajouté au panier ✦`);
+    notify(`${product.name} ajouté au panier`);
   };
 
   return (
     <>
-      <TopBar title="Miroir Magique" right={<span className="chip chip-rose" style={{ fontSize: 9 }}>IA</span>} />
+      <TopBar title="Miroir Magique" right={<span className="chip chip-rose" style={{ fontSize: 11 }}>IA</span>} />
 
       <div className="px">
         <div className="row between" style={{ alignItems: 'flex-start' }}>
@@ -194,12 +247,14 @@ export default function TryOn() {
           )}
         </div>
         <div className="hscroll" style={{ marginTop: 10, paddingBottom: 6 }}>
-          {PRODUCTS.map((p) => (
+          {PRODUCTS.filter((p) => p.tryOn).map((p) => (
             <button
               key={p.id}
               onClick={() => {
                 setProduct(p);
                 openTryOn(p);
+                setAiResult(null);
+                setError(null);
                 setPhase('setup');
               }}
               style={{
@@ -244,7 +299,7 @@ export default function TryOn() {
                   left: 0,
                   right: 0,
                   padding: '12px 5px 5px',
-                  fontSize: 8.5,
+                  fontSize: 11,
                   fontWeight: 700,
                   textAlign: 'center',
                   background: 'linear-gradient(180deg,transparent,rgba(7,5,6,.95))',
@@ -264,6 +319,31 @@ export default function TryOn() {
       {/* ---------- Étape 2 : photo ---------- */}
       <section className="px" style={{ marginTop: 22 }}>
         <span className="eyebrow">2 · Votre photo</span>
+
+        {USE_AI && (
+          <div className="row gap-6" style={{ marginTop: 10 }} role="radiogroup" aria-label="Type de photo">
+            {([
+              { v: 'corps', l: 'Photo en pied' },
+              { v: 'visage', l: 'Selfie (visage)' },
+            ] as const).map((m) => (
+              <button
+                key={m.v}
+                role="radio"
+                aria-checked={mode === m.v}
+                className={`chip ${mode === m.v ? 'chip-gold' : 'chip-dark'}`}
+                style={{ flex: 1, justifyContent: 'center', padding: '11px 12px', fontSize: 12 }}
+                onClick={() => {
+                  setMode(m.v);
+                  setAiResult(null);
+                  setError(null);
+                  setPhase('setup');
+                }}
+              >
+                {m.l}
+              </button>
+            ))}
+          </div>
+        )}
 
         <input
           ref={fileRef}
@@ -309,9 +389,13 @@ export default function TryOn() {
             </div>
             <div style={{ fontSize: 14.5, fontWeight: 800 }}>Ajoutez votre portrait</div>
             <p className="tiny muted" style={{ marginTop: 4, lineHeight: 1.6 }}>
-              Debout, de face, sur fond uni si possible.
+              {USE_AI && mode === 'visage'
+                ? 'Visage de face, bien éclairé, sans lunettes de soleil.'
+                : 'Debout, de face, des épaules aux genoux au moins, sur fond uni si possible.'}
               <br />
-              Vos photos restent sur votre téléphone.
+              {USE_AI
+                ? 'Votre photo sert uniquement à créer votre essayage.'
+                : 'Vos photos restent sur votre téléphone.'}
             </p>
             <div className="row gap-10" style={{ marginTop: 16 }}>
               <button className="btn btn-gold btn-sm" style={{ flex: 1 }} onClick={() => camRef.current?.click()}>
@@ -379,7 +463,7 @@ export default function TryOn() {
               borderRadius: 20,
               overflow: 'hidden',
               background: '#0b0809',
-              aspectRatio: '1',
+              aspectRatio: USE_AI ? '3 / 4' : '1',
               display: 'grid',
               placeItems: 'center',
             }}
@@ -437,8 +521,13 @@ export default function TryOn() {
                 ) : (
                   <>
                     <div className="h-display" style={{ fontSize: 19 }}>
-                      {TRYON_STEPS[step]}
+                      {steps[step]}
                     </div>
+                    {USE_AI && (
+                      <p className="tiny muted" style={{ marginTop: 6 }}>
+                        Environ 30 secondes
+                      </p>
+                    )}
                     <div
                       style={{
                         height: 3,
@@ -451,7 +540,7 @@ export default function TryOn() {
                       }}
                     >
                       <motion.div
-                        animate={{ width: `${((step + 1) / TRYON_STEPS.length) * 100}%` }}
+                        animate={{ width: `${((step + 1) / steps.length) * 100}%` }}
                         transition={{ duration: 0.45 }}
                         style={{ height: '100%', background: 'var(--grad-or)' }}
                       />
@@ -472,7 +561,7 @@ export default function TryOn() {
                 }}
               >
                 <span className="chip chip-gold" style={{ backdropFilter: 'blur(10px)' }}>
-                  <Sparkles size={10} /> Rendu IA
+                  <Sparkles size={10} /> {USE_AI ? 'Image générée par IA' : 'Aperçu'}
                 </span>
               </div>
             )}
@@ -480,12 +569,33 @@ export default function TryOn() {
         </div>
 
         {/* Actions */}
+        {error && (
+          <p role="alert" className="small" style={{ marginTop: 14, color: 'var(--rose-clair)', fontWeight: 700 }}>
+            {error}
+          </p>
+        )}
+
+        {USE_AI && phase !== 'done' && (
+          <label className="row gap-10 small" style={{ marginTop: 14, alignItems: 'flex-start', lineHeight: 1.5 }}>
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              style={{ width: 20, height: 20, padding: 0, flexShrink: 0, accentColor: '#d8b05c' }}
+            />
+            <span className="muted">
+              J’accepte que ma photo soit envoyée à notre prestataire d’IA pour créer l’essayage. OlaShop ne la
+              conserve pas.
+            </span>
+          </label>
+        )}
+
         {phase !== 'done' ? (
           <button
             className="btn btn-gold btn-block mt-16"
             onClick={generate}
-            disabled={!photo || phase === 'working'}
-            style={{ opacity: !photo ? 0.45 : 1 }}
+            disabled={!photo || phase === 'working' || (USE_AI && !consent)}
+            style={{ opacity: !photo || (USE_AI && !consent) ? 0.45 : 1 }}
           >
             <Sparkles size={16} /> {phase === 'working' ? 'Génération…' : 'Générer mon look'}
           </button>
@@ -503,7 +613,14 @@ export default function TryOn() {
               </button>
             </div>
 
-            {/* Ajustements */}
+            {USE_AI && (
+              <button className="btn btn-outline-gold btn-block btn-sm" onClick={generate}>
+                <Sparkles size={14} /> Générer une autre version
+              </button>
+            )}
+
+            {/* Ajustements (aperçu hors ligne uniquement) */}
+            {!USE_AI && (
             <div className="card" style={{ padding: 16, borderRadius: 20, marginTop: 4 }}>
               <div className="row between">
                 <span className="eyebrow">Ajuster le rendu</span>
@@ -574,7 +691,7 @@ export default function TryOn() {
                     <button
                       key={m.v}
                       className={`chip ${settings.blend === m.v ? 'chip-gold' : 'chip-dark'}`}
-                      style={{ fontSize: 9 }}
+                      style={{ fontSize: 11 }}
                       onClick={() =>
                         setSettings((s) => ({ ...s, blend: m.v as GlobalCompositeOperation }))
                       }
@@ -585,6 +702,7 @@ export default function TryOn() {
                 </div>
               </div>
             </div>
+            )}
 
             <button
               className="btn btn-ghost btn-block btn-sm"
@@ -603,19 +721,9 @@ export default function TryOn() {
         >
           <Info size={13} style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
-            {IS_LAUNCH ? (
-              <>
-                <b style={{ color: 'var(--or-clair)' }}>Mode lancement · 100 % gratuit.</b> La
-                détection de silhouette (MediaPipe) et le rendu tournent dans votre téléphone :
-                aucune photo n’est envoyée, aucun abonnement. Le passage à un rendu photoréaliste
-                (FASHN / Replicate) se fait par un simple réglage, une fois validé.
-              </>
-            ) : (
-              <>
-                Rendu photoréaliste activé par un moteur d’essayage IA. Vos photos sont traitées
-                puis supprimées.
-              </>
-            )}
+            {USE_AI
+              ? 'L’image est créée par IA à partir de votre photo et de celle de la pièce : c’est une simulation, le rendu réel peut varier.'
+              : 'Aperçu simplifié calculé sur votre téléphone : aucune photo n’est envoyée.'}
           </span>
         </div>
       </section>

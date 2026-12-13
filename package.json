@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/Loukmanayaba97/OlaShop#readme",
   "dependencies": {
+    "@gradio/client": "^2.9.0",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.2",
     "lucide-react": "^1.91.0",
@@ -29,6 +30,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

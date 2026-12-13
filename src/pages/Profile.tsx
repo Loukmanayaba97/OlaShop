@@ -82,14 +82,14 @@ export default function Profile() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="row gap-6">
                 <span className="h-display" style={{ fontSize: 23, fontWeight: 600 }}>
-                  {user.name || 'Bienvenue ✦'}
+                  {user.name || 'Bienvenue'}
                 </span>
                 {user.name && <Crown size={14} color="var(--or)" />}
               </div>
               <div className="tiny" style={{ color: 'var(--gris-2)', marginTop: 2 }}>
                 {user.phone || 'Ajoutez votre numéro'}
               </div>
-              <span className="chip chip-gold" style={{ marginTop: 8, fontSize: 9 }}>
+              <span className="chip chip-gold" style={{ marginTop: 8, fontSize: 11 }}>
                 Membre Privilège
               </span>
             </div>
@@ -103,7 +103,7 @@ export default function Profile() {
             ].map((s) => (
               <div key={s.l} style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--or-clair)' }}>{s.v}</div>
-                <div style={{ fontSize: 9.5, color: 'var(--gris-2)', letterSpacing: '.08em' }}>{s.l}</div>
+                <div style={{ fontSize: 11, color: 'var(--gris-2)', letterSpacing: '.08em' }}>{s.l}</div>
               </div>
             ))}
           </div>
@@ -139,7 +139,7 @@ export default function Profile() {
                 onChange={(e) => setUser({ city: e.target.value })}
                 placeholder="Ville"
               />
-              <button className="btn btn-gold btn-sm" onClick={() => { setEditing(false); notify('Profil enregistré ✦'); }}>
+              <button className="btn btn-gold btn-sm" onClick={() => { setEditing(false); notify('Profil enregistré'); }}>
                 Enregistrer
               </button>
             </div>
@@ -161,7 +161,7 @@ export default function Profile() {
               <IconBox><Camera size={16} /></IconBox>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 800 }}>Miroir Magique</div>
-                <div style={{ fontSize: 10, color: 'var(--gris-2)' }}>Essayez vos pièces sur photo</div>
+                <div style={{ fontSize: 12, color: 'var(--gris-2)' }}>Essayez vos pièces sur photo</div>
               </div>
             </div>
             <ChevronRight size={16} color="var(--gris-2)" />
@@ -171,7 +171,7 @@ export default function Profile() {
               <IconBox><Sparkles size={16} /></IconBox>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 800 }}>Styliste Ola</div>
-                <div style={{ fontSize: 10, color: 'var(--gris-2)' }}>Une tenue composée pour vous</div>
+                <div style={{ fontSize: 12, color: 'var(--gris-2)' }}>Une tenue composée pour vous</div>
               </div>
             </div>
             <ChevronRight size={16} color="var(--gris-2)" />
@@ -181,7 +181,7 @@ export default function Profile() {
               <IconBox><Heart size={16} /></IconBox>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 800 }}>Mes favoris</div>
-                <div style={{ fontSize: 10, color: 'var(--gris-2)' }}>{wishlist.length} pièces en attente</div>
+                <div style={{ fontSize: 12, color: 'var(--gris-2)' }}>{wishlist.length} pièces en attente</div>
               </div>
             </div>
             <ChevronRight size={16} color="var(--gris-2)" />
@@ -208,7 +208,7 @@ export default function Profile() {
                   className={`chip ${
                     o.status === 'Livrée' ? 'chip-dark' : o.status === 'En livraison' ? 'chip-rose' : 'chip-gold'
                   }`}
-                  style={{ fontSize: 9 }}
+                  style={{ fontSize: 11 }}
                 >
                   {o.status}
                 </span>
@@ -226,7 +226,7 @@ export default function Profile() {
                   <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--or-clair)' }}>
                     {formatPrice(o.total)}
                   </div>
-                  <div style={{ fontSize: 9.5, color: 'var(--gris-2)' }}>
+                  <div style={{ fontSize: 11, color: 'var(--gris-2)' }}>
                     {o.items.reduce((n, i) => n + i.qty, 0)} article(s)
                   </div>
                 </div>
@@ -249,7 +249,7 @@ export default function Profile() {
             <div key={t} className="card" style={{ padding: 14 }}>
               <Icon size={16} color="var(--or)" />
               <div style={{ fontSize: 12, fontWeight: 800, marginTop: 8 }}>{t}</div>
-              <div style={{ fontSize: 10, color: 'var(--gris-2)' }}>{s}</div>
+              <div style={{ fontSize: 12, color: 'var(--gris-2)' }}>{s}</div>
             </div>
           ))}
         </div>
@@ -289,7 +289,7 @@ export default function Profile() {
 
         <div className="center" style={{ marginTop: 26 }}>
           <img
-            src="/logo.png"
+            src="/icons/logo-160.png"
             alt="OlaShop"
             style={{
               width: 84,

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, Truck, ShieldCheck, Camera, Star, Crown } from 'lucide-react';
+import { ArrowRight, Sparkles, Truck, ShieldCheck, Camera, Crown, Shirt, Layers, ShoppingBag, Footprints, Gem } from 'lucide-react';
+
+const CAT_ICONS = { robes: Shirt, hauts: Layers, sacs: ShoppingBag, chaussures: Footprints, accessoires: Gem } as const;
 import { TopBar } from '../components/Chrome';
 import { ProductCard } from '../components/ProductCard';
 import { CATEGORIES, PRODUCTS, formatPrice, SHOP } from '../data/products';
@@ -15,8 +17,8 @@ const fade = (d = 0) => ({
 
 export default function Home() {
   const { launchTryOn, user } = useStore();
-  const nouveautes = PRODUCTS.filter((p) => p.badge || p.oldPrice);
-  const populaires = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 4);
+  const nouveautes = PRODUCTS.slice(0, 6);
+  const populaires = PRODUCTS.slice(6, 10);
 
   return (
     <>
@@ -116,8 +118,8 @@ export default function Home() {
             style={{ padding: '11px 9px', textAlign: 'center', borderRadius: 16 }}
           >
             <Icon size={16} color="var(--or)" style={{ margin: '0 auto' }} />
-            <div style={{ fontSize: 10.5, fontWeight: 800, marginTop: 6 }}>{t}</div>
-            <div style={{ fontSize: 9.5, color: 'var(--gris-2)', marginTop: 1 }}>{s}</div>
+            <div style={{ fontSize: 12, fontWeight: 800, marginTop: 6 }}>{t}</div>
+            <div style={{ fontSize: 11, color: 'var(--gris-2)', marginTop: 1 }}>{s}</div>
           </div>
         ))}
       </motion.div>
@@ -156,10 +158,13 @@ export default function Home() {
                     marginBottom: 8,
                   }}
                 >
-                  {c.icon}
+                  {(() => {
+                    const Icon = CAT_ICONS[c.id as keyof typeof CAT_ICONS] ?? Sparkles;
+                    return <Icon size={22} strokeWidth={1.6} />;
+                  })()}
                 </div>
                 <div style={{ fontSize: 12.5, fontWeight: 800 }}>{c.label}</div>
-                <div style={{ fontSize: 9.5, color: 'var(--gris-2)', marginTop: 2 }}>{c.sub}</div>
+                <div style={{ fontSize: 11, color: 'var(--gris-2)', marginTop: 2 }}>{c.sub}</div>
               </Link>
             </motion.div>
           ))}
@@ -202,7 +207,7 @@ export default function Home() {
             Le Miroir Magique
           </h3>
           <p className="small" style={{ color: 'rgba(246,239,228,.72)', margin: 0, maxWidth: 250 }}>
-            Prenez une photo. L’IA vous habille avec la pièce de votre choix — en 3 secondes.
+            Prenez une photo. L’IA vous habille avec la pièce de votre choix, en une trentaine de secondes.
           </p>
           <button onClick={() => launchTryOn(null)} className="btn btn-rose btn-sm" style={{ marginTop: 16 }}>
             Essayer maintenant <ArrowRight size={13} />
@@ -234,13 +239,13 @@ export default function Home() {
       <section className="px" style={{ marginTop: 28 }}>
         <div className="row between">
           <div>
-            <div className="eyebrow">Les plus aimées</div>
+            <div className="eyebrow">À découvrir aussi</div>
             <h2 className="sec-title" style={{ marginTop: 6 }}>
-              Best-sellers
+              La sélection
             </h2>
           </div>
           <div className="row gap-6 tiny" style={{ color: 'var(--or)' }}>
-            <Star size={12} fill="var(--or)" /> {PRODUCTS.length} pièces
+            {PRODUCTS.length} pièces
           </div>
         </div>
         <div

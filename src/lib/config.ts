@@ -23,7 +23,16 @@ export const IS_LAUNCH = MODE === 'lancement';
 export const FEATURES = {
   /** Essayage : composition canvas sur l'appareil (gratuit) → plus tard FASHN / Replicate */
   tryOn: {
-    provider: 'local' as 'local' | 'fashn' | 'replicate',
+    /**
+     * "hf"    = (défaut) essayage réaliste gratuit IDM-VTON pour les vêtements sur photo en pied ;
+     *           selfie et accessoires passent par /api/tryon (Gemini) s'il est configuré
+     * "ai"    = tout passe par /api/tryon (clé GEMINI_API_KEY avec facturation, côté serveur)
+     * "local" = ancienne superposition canvas, hors ligne
+     */
+    // ai (défaut) = serveur Cloudflare/Gemini puis secours Hugging Face ; hf = Hugging Face seul ; local = ancien calque
+    provider: (['hf', 'local'].includes(import.meta.env.VITE_TRYON_PROVIDER as string)
+      ? import.meta.env.VITE_TRYON_PROVIDER
+      : 'ai') as 'hf' | 'ai' | 'local',
     /** Détection de silhouette : MediaPipe Pose (gratuit, dans le navigateur) */
     poseDetection: true,
   },

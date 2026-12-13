@@ -11,3 +11,7 @@ dist-ssr
 dev-dist
 tsconfig.tsbuildinfo
 dist-smoke
+
+# fichiers de secrets locaux
+API env
+*.secret

@@ -1,4 +1,6 @@
-import type { Product } from '../data/products';
+import { findProduct, type Product } from '../data/products';
+import { FEATURES } from './config';
+import { canUseHf, generateHfTryOn } from './vton';
 import { anchorToZone, detectBody, type BodyAnchors } from './vision';
 
 export type TryOnSettings = {
@@ -194,12 +196,79 @@ export async function renderTryOn(
   return canvas;
 }
 
+export type TryOnMode = 'corps' | 'visage';
+
+/**
+ * Génère l'essayage. Renvoie une data URL.
+ * - Photo en pied + vêtement : modèle gratuit IDM-VTON (lib/vton.ts), directement depuis le téléphone.
+ * - Selfie ou accessoire : Gemini côté serveur (/api/tryon), qui exige une clé avec facturation.
+ */
+export async function generateAiTryOn(
+  photo: string,
+  productId: string,
+  mode: TryOnMode,
+  signal?: AbortSignal,
+): Promise<string> {
+  const product = findProduct(productId);
+  if (!product) throw new Error('Pièce introuvable.');
+  const hfPossible = mode === 'corps' && canUseHf(product);
+  if (FEATURES.tryOn.provider === 'hf' && hfPossible) return generateHfTryOn(photo, product);
+
+  // 1. notre serveur (Cloudflare FLUX.2, puis Gemini) — 2. secours gratuit Hugging Face
+  let res: Response | null = null;
+  try {
+    res = await fetch('/api/tryon', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo, productId, mode }),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e;
+  }
+  const data = res ? await res.json().catch(() => ({})) : {};
+  if (res?.ok && data.image) return data.image as string;
+
+  const serverDown = !res || [404, 429, 500, 501, 502, 503, 504].includes(res.status);
+  if (serverDown && hfPossible) return generateHfTryOn(photo, product);
+  if (!res) throw new Error('Connexion impossible. Vérifiez votre réseau.');
+  if (serverDown)
+    throw new Error('Le service d’essayage est momentanément indisponible. Réessayez dans quelques minutes.');
+  throw new Error(data.error ?? `Erreur ${res.status}`);
+}
+
+/** Dessine l'image générée dans le canvas (portrait 3:4) avec le filigrane, pour téléchargement / partage. */
+export async function drawAiResult(canvas: HTMLCanvasElement, src: string) {
+  const img = await loadImage(src);
+  const W = 1080;
+  const H = Math.round((W * img.height) / img.width);
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, W, H);
+  const shade = ctx.createLinearGradient(0, H * 0.82, 0, H);
+  shade.addColorStop(0, 'rgba(7,5,6,0)');
+  shade.addColorStop(1, 'rgba(7,5,6,0.55)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, H * 0.82, W, H * 0.18);
+  ctx.globalAlpha = 0.9;
+  ctx.font = `600 ${Math.round(W * 0.034)}px "Manrope", sans-serif`;
+  ctx.fillStyle = '#f6efe4';
+  ctx.fillText('OlaShop', W * 0.055, H - W * 0.05);
+  ctx.font = `500 ${Math.round(W * 0.018)}px "Manrope", sans-serif`;
+  ctx.fillStyle = 'rgba(216,176,92,0.95)';
+  ctx.fillText('ESSAYAGE VIRTUEL · IMAGE GÉNÉRÉE PAR IA', W * 0.055, H - W * 0.1);
+  ctx.globalAlpha = 1;
+  return canvas;
+}
+
 export const TRYON_STEPS = [
   'Analyse de votre silhouette…',
   'Détection des points d’ancrage…',
   'Drapé du tissu sur votre corps…',
   'Correction de la lumière & des ombres…',
-  'Finalisation du look ✦',
+  'Finalisation du look',
 ];
 
 /** Précharge le modèle de pose et renvoie les ancres pour une photo. */

@@ -80,38 +80,17 @@ const write = (key: string, value: unknown) => {
   }
 };
 
-const seedOrders: Order[] = [
-  {
-    id: 'OLS-24081',
-    date: '2026-12-02',
-    total: 44000,
-    status: 'Livrée',
-    payment: 'Mobile Money',
-    items: [
-      { name: 'Robe Majesté', image: '/img/p-robe-doree.jpg', qty: 1, size: 'M' },
-      { name: 'Lunettes Cat-Eye', image: '/img/p-lunettes.jpg', qty: 1, size: 'Unique' },
-    ],
-  },
-  {
-    id: 'OLS-24103',
-    date: '2026-12-09',
-    total: 29500,
-    status: 'En livraison',
-    payment: 'WhatsApp',
-    items: [{ name: 'Escarpins Éclat', image: '/img/p-escarpins.jpg', qty: 1, size: '38' }],
-  },
-];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [cart, setCart] = useState<CartLine[]>(() => read<CartLine[]>('ola.cart', []));
   const [wishlist, setWishlist] = useState<WishEntry[]>(() =>
-    read<WishEntry[]>('ola.wish', ['sac-majeste', 'hoops-or']),
+    read<WishEntry[]>('ola.wish', []),
   );
   const [user, setUserState] = useState<User>(() =>
     read<User>('ola.user', { name: '', phone: '', city: 'Cotonou' }),
   );
-  const [orders, setOrders] = useState<Order[]>(() => read<Order[]>('ola.orders', seedOrders));
+  const [orders, setOrders] = useState<Order[]>(() => read<Order[]>('ola.orders', []));
   const [toast, setToast] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [tryOnProduct, setTryOnProduct] = useState<Product | null>(null);
@@ -157,7 +136,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       const has = wishlist.includes(id);
       setWishlist(has ? wishlist.filter((x) => x !== id) : [...wishlist, id]);
-      setToast(has ? 'Retiré de vos favoris' : 'Ajouté à vos favoris ✦');
+      setToast(has ? 'Retiré de vos favoris' : 'Ajouté à vos favoris');
     },
     [wishlist],
   );

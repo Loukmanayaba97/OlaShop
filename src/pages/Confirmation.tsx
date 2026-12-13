@@ -78,7 +78,7 @@ export default function Confirmation() {
               Merci, c’est
               <br />
               <span className="grad-or-text" style={{ fontStyle: 'italic' }}>
-                confirmé ✦
+                confirmé
               </span>
             </h1>
             <p className="small muted" style={{ marginTop: 10, maxWidth: 300, marginInline: 'auto' }}>
@@ -140,7 +140,7 @@ export default function Confirmation() {
                     <div style={{ fontSize: 12.5, fontWeight: 800, color: s.done ? 'var(--ivoire)' : 'var(--gris-2)' }}>
                       {s.t}
                     </div>
-                    <div style={{ fontSize: 10, color: 'var(--gris-2)' }}>{s.d}</div>
+                    <div style={{ fontSize: 12, color: 'var(--gris-2)' }}>{s.d}</div>
                   </div>
                 </div>
               );

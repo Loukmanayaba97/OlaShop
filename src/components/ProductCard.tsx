@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Heart, Sparkles, Star } from 'lucide-react';
+import { Heart, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatPrice, type Product } from '../data/products';
 import { useStore } from '../lib/store';
@@ -70,7 +70,7 @@ export function ProductCard({
               {p.oldPrice && (
                 <span
                   style={{
-                    fontSize: 10.5,
+                    fontSize: 12,
                     color: 'var(--gris-2)',
                     textDecoration: 'line-through',
                   }}
@@ -79,9 +79,6 @@ export function ProductCard({
                 </span>
               )}
             </div>
-            <span className="row gap-6" style={{ fontSize: 10.5, color: 'var(--gris)' }}>
-              <Star size={11} fill="var(--or)" color="var(--or)" /> {p.rating}
-            </span>
           </div>
         </div>
 
@@ -94,7 +91,7 @@ export function ProductCard({
               right: 8,
               bottom: 68,
               backdropFilter: 'blur(8px)',
-              fontSize: 9.5,
+              fontSize: 11,
             }}
           >
             <Sparkles size={11} /> Essayage IA

@@ -86,7 +86,7 @@ export function CartSheet() {
                       color: 'var(--rose-clair)',
                     }}
                   >
-                    Plus que <b>{formatPrice(freeGap)}</b> pour la livraison offerte à Cotonou ✦
+                    Plus que <b>{formatPrice(freeGap)}</b> pour la livraison offerte à Cotonou
                   </div>
                 ) : (
                   <div

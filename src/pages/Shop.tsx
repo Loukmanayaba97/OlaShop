@@ -7,7 +7,7 @@ import { ProductCard } from '../components/ProductCard';
 import { CATEGORIES, PRODUCTS, formatPrice, type Category } from '../data/products';
 
 const SORTS = [
-  { id: 'pop', label: 'Populaires' },
+  { id: 'pop', label: 'Sélection' },
   { id: 'asc', label: 'Prix croissant' },
   { id: 'desc', label: 'Prix décroissant' },
   { id: 'new', label: 'Nouveautés' },
@@ -46,7 +46,7 @@ export default function Shop() {
         l = [...l].sort((a, b) => Number(!!b.badge) - Number(!!a.badge));
         break;
       default:
-        l = [...l].sort((a, b) => b.rating - a.rating);
+        break;
     }
     return l;
   }, [cat, q, sort, maxPrice, onlyPromo]);
@@ -96,7 +96,7 @@ export default function Shop() {
           className={`chip ${!cat ? 'chip-gold' : 'chip-dark'}`}
           style={{ whiteSpace: 'nowrap' }}
         >
-          ✦ Tout
+          Tout
         </button>
         {CATEGORIES.filter((c) => c.id !== 'tout').map((c) => (
           <button
@@ -151,13 +151,6 @@ export default function Shop() {
                 padding: 0,
               }}
             />
-            <button
-              onClick={() => setOnlyPromo((v) => !v)}
-              className={`chip ${onlyPromo ? 'chip-rose' : 'chip-dark'}`}
-              style={{ marginTop: 8 }}
-            >
-              {onlyPromo ? '✓ ' : ''}Uniquement les promos
-            </button>
             <div className="row gap-10" style={{ marginTop: 14, flexWrap: 'wrap' }}>
               {SORTS.map((s) => (
                 <button

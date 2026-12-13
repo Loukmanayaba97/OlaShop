@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import {
   ChevronLeft,
   Heart,
-  Star,
   Sparkles,
   ShoppingBag,
   Truck,
@@ -28,7 +27,7 @@ export default function ProductDetail() {
   const [size, setSize] = useState(product?.sizes[Math.min(1, (product?.sizes.length ?? 1) - 1)] ?? '');
   const [color, setColor] = useState(product?.colors[0].name ?? '');
   const [qty, setQty] = useState(1);
-  const [open, setOpen] = useState<'desc' | 'avis' | null>('desc');
+  const [open, setOpen] = useState<'desc' | null>('desc');
 
   const similaires = useMemo(
     () => PRODUCTS.filter((p) => p.id !== product?.id && p.category === product?.category).slice(0, 4),
@@ -56,12 +55,12 @@ export default function ProductDetail() {
 
   const add = () => {
     addToCart(product, size, color, qty);
-    notify(`${product.name} ajouté ✦`);
+    notify(`${product.name} ajouté`);
     setCartOpen(true);
   };
 
   const orderWa = () => {
-    const msg = `Bonjour OlaShop ✦%0AJe souhaite commander :%0A• ${product.name} (%0A  taille ${size} · ${color})%0A• Quantité : ${qty}%0A• Prix : ${formatPrice(product.price * qty)}`;
+    const msg = `Bonjour OlaShop%0AJe souhaite commander :%0A• ${product.name} (%0A  taille ${size} · ${color})%0A• Quantité : ${qty}%0A• Prix : ${formatPrice(product.price * qty)}`;
     window.open(`https://wa.me/${SHOP.whatsapp}?text=${msg}`, '_blank');
   };
 
@@ -143,16 +142,8 @@ export default function ProductDetail() {
               {formatPrice(product.oldPrice)}
             </span>
           )}
-          <span className="row gap-6 tiny" style={{ color: 'var(--gris)', marginLeft: 'auto' }}>
-            <Star size={12} fill="var(--or)" color="var(--or)" /> {product.rating} · {product.reviews} avis
-          </span>
         </div>
 
-        {product.stock <= 8 && (
-          <div className="tiny" style={{ color: 'var(--rose-clair)', marginTop: 8 }}>
-            ⚡ Plus que {product.stock} en stock
-          </div>
-        )}
 
         <div className="hairline" style={{ margin: '18px 0' }} />
 
@@ -230,18 +221,18 @@ export default function ProductDetail() {
         <div className="row gap-10" style={{ marginTop: 16 }}>
           <div className="card" style={{ flex: 1, padding: 11, borderRadius: 14 }}>
             <Truck size={15} color="var(--or)" />
-            <div style={{ fontSize: 10.5, fontWeight: 800, marginTop: 5 }}>Livraison 24h</div>
-            <div style={{ fontSize: 9, color: 'var(--gris-2)' }}>Cotonou & environs</div>
+            <div style={{ fontSize: 12, fontWeight: 800, marginTop: 5 }}>Livraison 24h</div>
+            <div style={{ fontSize: 11, color: 'var(--gris-2)' }}>Cotonou & environs</div>
           </div>
           <div className="card" style={{ flex: 1, padding: 11, borderRadius: 14 }}>
             <ShieldCheck size={15} color="var(--or)" />
-            <div style={{ fontSize: 10.5, fontWeight: 800, marginTop: 5 }}>Échange 7 jours</div>
-            <div style={{ fontSize: 9, color: 'var(--gris-2)' }}>Si non porté</div>
+            <div style={{ fontSize: 12, fontWeight: 800, marginTop: 5 }}>Échange 7 jours</div>
+            <div style={{ fontSize: 11, color: 'var(--gris-2)' }}>Si non porté</div>
           </div>
           <div className="card" style={{ flex: 1, padding: 11, borderRadius: 14 }}>
             <Sparkles size={15} color="var(--or)" />
-            <div style={{ fontSize: 10.5, fontWeight: 800, marginTop: 5 }}>Essayage IA</div>
-            <div style={{ fontSize: 9, color: 'var(--gris-2)' }}>Sans engagement</div>
+            <div style={{ fontSize: 12, fontWeight: 800, marginTop: 5 }}>Essayage IA</div>
+            <div style={{ fontSize: 11, color: 'var(--gris-2)' }}>Sans engagement</div>
           </div>
         </div>
 
@@ -250,7 +241,6 @@ export default function ProductDetail() {
         {/* Accordéons */}
         {[
           { k: 'desc' as const, t: 'Description' },
-          { k: 'avis' as const, t: `Avis (${product.reviews})` },
         ].map(({ k, t }) => (
           <div key={k} style={{ borderBottom: '1px solid var(--line-soft)' }}>
             <button
@@ -274,48 +264,9 @@ export default function ProductDetail() {
                 animate={{ height: 'auto', opacity: 1 }}
                 style={{ overflow: 'hidden' }}
               >
-                {k === 'desc' ? (
-                  <p className="small muted" style={{ lineHeight: 1.75, paddingBottom: 16, margin: 0 }}>
+                <p className="small muted" style={{ lineHeight: 1.75, paddingBottom: 16, margin: 0 }}>
                     {product.description}
                   </p>
-                ) : (
-                  <div style={{ paddingBottom: 16, display: 'grid', gap: 12 }}>
-                    {[
-                      { n: 'Aïcha K.', t: 'Qualité au top, exactement comme sur la photo. Livrée en 24h !', r: 5 },
-                      { n: 'Fatou B.', t: 'L’essayage virtuel m’a convaincue. La taille est parfaite.', r: 5 },
-                      { n: 'Grâce M.', t: 'Superbe pièce, un vrai bijou dans ma garde-robe.', r: 4 },
-                    ].map((av) => (
-                      <div key={av.n}>
-                        <div className="row gap-6">
-                          <div
-                            style={{
-                              width: 26,
-                              height: 26,
-                              borderRadius: '50%',
-                              background: 'var(--grad-rose)',
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontSize: 10.5,
-                              fontWeight: 800,
-                              color: '#fff',
-                            }}
-                          >
-                            {av.n[0]}
-                          </div>
-                          <span style={{ fontSize: 12, fontWeight: 800 }}>{av.n}</span>
-                          <span className="row gap-6" style={{ marginLeft: 'auto' }}>
-                            {Array.from({ length: av.r }).map((_, i) => (
-                              <Star key={i} size={9} fill="var(--or)" color="var(--or)" />
-                            ))}
-                          </span>
-                        </div>
-                        <p className="tiny muted" style={{ margin: '5px 0 0 32px', lineHeight: 1.6 }}>
-                          {av.t}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </motion.div>
             )}
           </div>

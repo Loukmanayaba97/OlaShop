@@ -78,7 +78,7 @@ export function TopBar({
         ) : (
           <Link to="/" className="row gap-10" aria-label="OlaShop">
             <img
-              src="/logo.png"
+              src="/icons/logo-160.png"
               alt="OlaShop"
               style={{
                 width: 42,
@@ -97,7 +97,7 @@ export function TopBar({
               </div>
               <div
                 style={{
-                  fontSize: 8.5,
+                  fontSize: 11,
                   letterSpacing: '0.3em',
                   color: 'var(--gris-2)',
                   marginTop: 3,

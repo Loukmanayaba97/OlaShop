@@ -86,7 +86,7 @@ export default function Checkout() {
     });
 
     const msg =
-      `Bonjour OlaShop ✦%0AJe viens de passer la commande ${order.id}.%0A%0A` +
+      `Bonjour OlaShop%0AJe viens de passer la commande ${order.id}.%0A%0A` +
       `*Client* : ${name}%0A*Téléphone* : ${phone}%0A*Ville* : ${city}` +
       (address ? `%0A*Adresse* : ${address}` : '') +
       `%0A%0A*Articles* :%0A` +
@@ -277,7 +277,7 @@ export default function Checkout() {
                       color: '#000',
                       display: 'grid',
                       placeItems: 'center',
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: 900,
                     }}
                   >

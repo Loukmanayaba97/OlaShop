@@ -26,7 +26,7 @@ export default function Stylist() {
     {
       id: 1,
       from: 'ola',
-      text: 'Bonsoir ✦ Je suis Ola, votre styliste personnelle. Choisissez l’occasion ci-dessus, et je vous compose une tenue sur mesure.',
+      text: 'Bonsoir Je suis Ola, votre styliste personnelle. Choisissez l’occasion ci-dessus, et je vous compose une tenue sur mesure.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -56,7 +56,7 @@ export default function Stylist() {
 
   const addAll = (outfit: Product[]) => {
     outfit.forEach((p) => addToCart(p, p.sizes[Math.min(1, p.sizes.length - 1)], p.colors[0].name));
-    notify(`Tenue complète ajoutée ✦ (${outfit.length} pièces)`);
+    notify(`Tenue complète ajoutée (${outfit.length} pièces)`);
   };
 
   return (
@@ -79,7 +79,7 @@ export default function Stylist() {
                 position: 'relative',
               }}
             >
-              <span style={{ fontSize: 15 }}>✦</span>
+              <span style={{ fontSize: 15, fontFamily: 'var(--serif, serif)' }}>O</span>
               <i
                 style={{
                   position: 'absolute',
@@ -95,7 +95,7 @@ export default function Stylist() {
             </div>
             <div>
               <div style={{ fontSize: 13.5, fontWeight: 800 }}>Ola — Styliste</div>
-              <div style={{ fontSize: 9.5, color: 'var(--or)', letterSpacing: '.1em', fontWeight: 700 }}>
+              <div style={{ fontSize: 11, color: 'var(--or)', letterSpacing: '.1em', fontWeight: 700 }}>
                 EN LIGNE
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function Stylist() {
                 className={`chip ${occasion === o.id ? 'chip-gold' : 'chip-dark'}`}
                 style={{ whiteSpace: 'nowrap' }}
               >
-                {o.emoji} {o.label}
+                {o.label}
               </button>
             ))}
           </div>
@@ -149,7 +149,7 @@ export default function Stylist() {
                 key={s.id}
                 onClick={() => setStyle(s.id)}
                 className={`chip ${style === s.id ? 'chip-rose' : 'chip-dark'}`}
-                style={{ fontSize: 9.5, flex: 1, justifyContent: 'center' }}
+                style={{ fontSize: 11, flex: 1, justifyContent: 'center' }}
               >
                 {s.label}
               </button>
@@ -227,7 +227,7 @@ export default function Stylist() {
                         />
                         <div
                           style={{
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: 700,
                             marginTop: 5,
                             whiteSpace: 'nowrap',
@@ -237,7 +237,7 @@ export default function Stylist() {
                         >
                           {p.name}
                         </div>
-                        <div style={{ fontSize: 9.5, color: 'var(--or)' }}>{formatPrice(p.price)}</div>
+                        <div style={{ fontSize: 11, color: 'var(--or)' }}>{formatPrice(p.price)}</div>
                       </Link>
                     ))}
                   </div>
@@ -281,7 +281,7 @@ export default function Stylist() {
               key={q}
               onClick={() => send(q)}
               className="chip chip-dark"
-              style={{ whiteSpace: 'nowrap', fontSize: 10 }}
+              style={{ whiteSpace: 'nowrap', fontSize: 12 }}
             >
               {q}
             </button>

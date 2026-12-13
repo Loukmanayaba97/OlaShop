@@ -8,6 +8,19 @@ import './styles/global.css';
 
 initAnalytics();
 
+// Photo produit manquante → visuel « Photo à venir » plutôt qu'une image cassée.
+const PLACEHOLDER = '/img/photo-a-venir.svg';
+window.addEventListener(
+  'error',
+  (e) => {
+    const t = e.target;
+    if (t instanceof HTMLImageElement && !t.src.endsWith(PLACEHOLDER) && t.src.includes('/img/p-')) {
+      t.src = PLACEHOLDER;
+    }
+  },
+  true,
+);
+
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
