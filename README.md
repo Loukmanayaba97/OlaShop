@@ -64,10 +64,24 @@ L'interface, les textes et les mentions changent automatiquement (`IS_LAUNCH`).
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # build de production (PWA)
+cp .env.example .env   # puis remplir (facultatif, tout fonctionne sans)
+npm run dev            # http://localhost:5173
+npm run build          # build de production (PWA)
 npm run preview
 ```
+
+> `.env` reste **local** et n'est jamais envoyé sur GitHub (il est dans `.gitignore`).
+> Vite n'injecte les variables `VITE_*` qu'au démarrage : **redémarrer `npm run dev`**
+> après toute modification du fichier.
+
+### En production (Netlify / Vercel)
+
+Le site est construit depuis GitHub, où `.env` n'existe pas. Il faut donc recopier les
+mêmes variables dans l'interface d'hébergement :
+
+`Netlify` → **Site configuration → Environment variables → Add a variable**
+
+Sans cela, l'application démarre avec les valeurs par défaut (essayage local, sans IA).
 
 ## Architecture
 
